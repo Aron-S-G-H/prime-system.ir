@@ -1,0 +1,183 @@
+{% extends 'templates/base.html' %}
+{% load cache %}
+
+{% block header %}
+    <meta name="description" content="راه‌های ارتباط با فروشگاه تجهیزات الکترونیک پرایم سیستم؛ تماس تلفنی، ثبت پیام و پشتیبانی برای مشاوره خرید، پیگیری سفارش و همکاری. همین حالا با ما در تماس باشید"/>
+    <meta name="robots" content="index, follow" />
+    <title>پرایم سیستم | ارتباط با ما</title>
+{% endblock %}
+
+{% block main %}
+    <!-- bread croumb -->
+    <div class="content">
+        <div class="container-fluid">
+            <nav aria-label="breadcrumb" class="my-lg-0 my-2">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="{% url 'main:home' %}" class="font-14 text-muted">صفحه اصلی</a></li>
+                    <li class="breadcrumb-item active main-color-one-color font-14" aria-current="page">ارتباط با ما</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <!-- start main-data -->
+    <div class="content">
+        <div class="container-fluid">
+            <div class="content-box">
+                <div class="contact-us">
+                    <div>
+                        <h3 class="h3 main-title">ارتباط با ما</h3>
+                    </div>
+                {% cache 3600 contact_info_section %}
+                    <div class="row gy-3 my-3">
+                        {% if site_settings.whatsapp_number %}
+                            <div class="col-md-4">
+                                <div class="contact-box  p-4 bg-light shadow-inner">
+                                    <div class="icon text-center">
+                                        <i class="bi bi-chat-dots fs-1"></i>
+                                    </div>
+                                    <div class="title my-3">
+                                        <h4 class="h4">چت آنلاین</h4>
+                                    </div>
+                                    <div class="desc">
+                                        <p class="text-overflow-2 font-14">
+                                            تمامی سوالاتتان را از پشتیبانان ما در واتس اپ بپرسید
+                                        </p>
+                                    </div>
+                                    <div class="link mt-3">
+                                        <a href="https://wa.me/{{ site_settings.whatsapp_number }}" class="btn border-0 main-color-one-bg waves-effect waves-light">بزن بریم</a>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+                        {% if site_settings.call_center %}
+                            <div class="col-md-4">
+                                <div class="contact-box  p-4 bg-light shadow-inner">
+                                    <div class="icon text-center">
+                                        <i class="bi bi-phone fs-1"></i>
+                                    </div>
+                                    <div class="title my-3">
+                                        <h4 class="h4">تماس تلفنی</h4>
+                                    </div>
+                                    <div class="desc">
+                                        <p class="text-overflow-2 font-14">
+                                            با متخصصین و مشاورین ما برای پاسخ به سوالات خود و یا دریافت مشاوره تماس بگیرید
+                                        </p>
+                                    </div>
+                                    <div class="link mt-3">
+                                        <a href="tel:021{{ site_settings.call_center }}" class="btn border-0 main-color-one-bg waves-effect waves-light">بزن
+                                            بریم</a>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+                        {% if site_settings.email %}
+                            <div class="col-md-4">
+                                <div class="contact-box  p-4 bg-light shadow-inner">
+                                    <div class="icon text-center">
+                                        <i class="bi bi-envelope fs-1"></i>
+                                    </div>
+                                    <div class="title my-3">
+                                        <h4 class="h4">ارسال ایمیل</h4>
+                                    </div>
+                                    <div class="desc">
+                                        <p class="text-overflow-2 font-14">
+                                            درصورت تمایل و برای شروع گفت و گویی تخصصی تر میتوانید به ما ایمیل بزنید
+                                        </p>
+                                    </div>
+                                    <div class="link mt-3">
+                                        <a href="mailto:{{ site_settings.email }}" class="btn border-0 main-color-one-bg waves-effect waves-light">بزن
+                                            بریم</a>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div style="height: 550px">
+                        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3239.782828111556!2d51.40452872709556!3d35.706961488158186!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3f8e011237847dcd%3A0xcfed7552490962f5!2sNoor-e%20Tehran%20Shopping%20Center!5e0!3m2!1sen!2sus!4v1685219035505!5m2!1sen!2sus" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    </div>
+                {% endcache %}
+                    <div class="comment-form py-20">
+                        <h6 class="fs-3 text-center">فرم تماس با پشتیبانی</h6>
+                        {% if request.user.is_authenticated %}
+                            <p class="font-14 text-muted mt-2 text-center">
+                                اگر نظری ، انتقادی ، پیشنهادی و یا سوالی داری از طریق فرم پایین به ما بگو!
+                            </p>
+                            <div class="row justify-content-center">
+                                <div class="col-md-8">
+                                    <div class="row">
+                                        <form action="{% url 'contact:message_create' %}" method="post" id="contactMessageForm">
+                                        {% csrf_token %}
+                                            <div class="col-12">
+                                                <div class="form-floating">
+                                                    {{ form.message }}
+                                                    <label for="{{ form.message.id_for_label }}">
+                                                        {{ form.message.label }}
+                                                    </label>
+                                                    {% if form.message.errors %}
+                                                        <div class="text-danger mt-2">
+                                                            {{ form.message.errors }}
+                                                        </div>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                            <div class="col-12">
+                                                <button type="submit" class="btn border-0 w-100 main-color-three-bg my-3 mx-auto d-block waves-effect waves-light">ثبت نظر</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        {% else %}
+                            <p class="font-14 main-color-two-color mt-2 text-center">
+                                برای ارسال تیکت لطفا ابتدا<a style="text-decoration: underline" href="{% url 'auth:login' %}"> وارد حساب کاربری</a> خود شوید !
+                            </p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- end main-data -->
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const form = document.getElementById("contactMessageForm");
+        if (!form) return;
+
+        form.addEventListener("submit", function (event) {
+            event.preventDefault();
+            const submitButton = form.querySelector('button[type="submit"]');
+            submitButton.disabled = true;
+            $.ajax({
+                url: form.action,
+                type: "POST",
+                data: $(form).serialize(),
+                dataType: "json",
+                success: function (response) {
+                    form.reset();
+                    Swal.fire({
+                        icon: "success",
+                        title: 'ارسال شد',
+                        text: response.message,
+                        confirmButtonColor: "#3085d6",
+                    });
+                },
+                error: function (xhr) {
+                    const response = xhr.responseJSON || {};
+                    const fieldErrors = Object.values(response.errors || {}).flat();
+                    const message = response.message || fieldErrors[0]?.message || "{{ generic_error|escapejs }}";
+                    Swal.fire({
+                        icon: "error",
+                        title: 'خطا',
+                        text: message,
+                        confirmButtonColor: "#3085d6",
+                    });
+                },
+                complete: function () {
+                    submitButton.disabled = false;
+                },
+            });
+        });
+    });
+</script>
+{% endblock %}

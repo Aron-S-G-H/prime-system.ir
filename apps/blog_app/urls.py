@@ -6,5 +6,5 @@ app_name = 'blog'
 
 urlpatterns = [
     path('', cache_page(60 * 30)(views.BlogListView.as_view()), name='list'),
-    path('detail/<str:slug>', views.BlogDetailView.as_view(), name='detail'),
+    path('detail/<str:slug>/', views.BlogDetailView.as_view(), name='detail'),
 ]

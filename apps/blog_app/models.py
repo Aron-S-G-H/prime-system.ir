@@ -1,105 +1,165 @@
+from django.core.validators import MinValueValidator, MaxValueValidator
 from django.db import models
-from django.contrib.auth import get_user_model
-from utils.mixins import TimeStampMixin, MetaMixin, ImagePropertyMixin
-from django_ckeditor_5.fields import CKEditor5Field
+from core.mixins import TimeStampMixin, SeoMixin
 from django.utils.text import slugify
-from django.utils.html import mark_safe
 from django.urls import reverse
-
-
-User = get_user_model()
+from django.utils.translation import gettext_lazy as _
+from django.conf import settings
+from core.fields.model_fields import ImageModelField, TitleModelField, SlugModelField, EditorModelField, CreatedAtModelField
+from django.db.models import Q
 
 
 class BlogCategory(models.Model):
-    name = models.CharField(max_length=100, unique=True, help_text='100 Character')
-    english_name = models.CharField(max_length=100, unique=True, help_text='100 Character')
-    slug = models.SlugField(max_length=100, unique=True, blank=True, allow_unicode=True)
-
-    def save(self, *args, **kwargs):
-        if not self.slug:
-            self.slug = slugify(self.english_name)
-        super().save(*args, **kwargs)
-
-    def __str__(self):
-        return self.name
-
-
-class BlogTag(models.Model):
-    name = models.CharField(max_length=50, unique=True, help_text='50 Character')
-    english_name = models.CharField(max_length=50, unique=True, help_text='50 Character')
-    slug = models.SlugField(max_length=50, unique=True, blank=True, allow_unicode=True)
-
-    def save(self, *args, **kwargs):
-        if not self.slug:
-            self.slug = slugify(self.english_name)
-        super().save(*args, **kwargs)
-
-    def __str__(self):
-        return self.name
-
-
-class BlogPost(TimeStampMixin, MetaMixin, models.Model):
-    author = models.ForeignKey(User, on_delete=models.CASCADE, related_name='blogs')
-    category = models.ForeignKey(BlogCategory, on_delete=models.SET_NULL, null=True, related_name='blogs')
-    title = models.CharField(max_length=255, unique=True, help_text='255 Character')
-    english_title = models.CharField(max_length=255, unique=True, help_text='255 Character')
-    introduction = models.TextField()
-    description = CKEditor5Field(config_name='extends')
-    tags = models.ManyToManyField(BlogTag, related_name='blogs')
-    publish = models.BooleanField(default=True)
-    slug = models.SlugField(blank=True)
+    title = TitleModelField()
+    english_title = TitleModelField(verbose_name=_("english title"))
+    slug = SlugModelField()
 
     class Meta:
-        ordering = ('-created_at',)
-
-    def get_absolute_url(self):
-        return reverse('blog:detail', kwargs={'slug': self.slug})
-
-    def average_rating(self):
-        comments = self.comments.filter(rating__gt=0)
-        if comments.exists():
-            rating_avg = comments.aggregate(models.Avg('rating'))['rating__avg']
-            return round(rating_avg, 1)
-        return 0.0
+        verbose_name = _("blog category")
+        verbose_name_plural = _("blog categories")
 
     def save(self, *args, **kwargs):
         if not self.slug:
             self.slug = slugify(self.english_title)
+            if kwargs.get("update_fields") is not None:
+                kwargs["update_fields"] = (set(kwargs["update_fields"]) | {"slug"})
         super().save(*args, **kwargs)
 
-    def __str__(self):
+    def __str__(self) -> str:
         return self.title
 
 
-class BlogPoster(ImagePropertyMixin, models.Model):
-    blog = models.OneToOneField(BlogPost, on_delete=models.CASCADE, related_name='poster')
-    poster = models.ImageField(upload_to='blog-image', width_field='width', height_field='height', help_text='822 × 522 px')
+class BlogTag(models.Model):
+    title = TitleModelField(max_length=50)
+    english_title = TitleModelField(max_length=50, verbose_name=_("english name"))
+    slug = SlugModelField(max_length=64)
+
+    class Meta:
+        verbose_name = _("blog tag")
+        verbose_name_plural = _("blog tags")
 
     def save(self, *args, **kwargs):
-        self.size = self.poster.size / 1000
-        super(BlogPoster, self).save(*args, **kwargs)
+        if not self.slug:
+            self.slug = slugify(self.english_title)
+            if kwargs.get("update_fields") is not None:
+                kwargs["update_fields"] = (set(kwargs["update_fields"]) | {"slug"})
+        super().save(*args, **kwargs)
 
-    def __str__(self):
-        return mark_safe(f'<img src = "{self.poster.url}" width = "100"/>')
+    def __str__(self) -> str:
+        return self.title
+
+
+class BlogPost(TimeStampMixin, SeoMixin):
+    author = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='blogs',
+        verbose_name=_("author"),
+    )
+    category = models.ForeignKey(
+        BlogCategory,
+        verbose_name=_("category"),
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="blogs",
+    )
+    title = TitleModelField(max_length=255)
+    english_title = TitleModelField(max_length=255, verbose_name=_("english title"))
+    content = EditorModelField()
+    tags = models.ManyToManyField(
+        BlogTag,
+        related_name='blogs',
+        verbose_name=_("tags"),
+    )
+    is_published = models.BooleanField(
+        default=False,
+        verbose_name=_("published"),
+    )
+    slug = SlugModelField(max_length=255)
+
+    class Meta:
+        verbose_name = _("blog post")
+        verbose_name_plural = _("blog posts")
+        indexes = [
+            models.Index(
+                fields=["is_published", "-created_at"],
+                name="blog_published_created_idx",
+            ),
+        ]
+
+    def get_absolute_url(self):
+        return reverse('blog:detail', kwargs={'slug': self.slug})
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = slugify(self.english_title)
+            if kwargs.get("update_fields") is not None:
+                kwargs["update_fields"] = (set(kwargs["update_fields"]) | {"slug"})
+        super().save(*args, **kwargs)
+
+    def __str__(self) -> str:
+        return self.title
+
+
+class BlogCoverImage(models.Model):
+    blog = models.OneToOneField(
+        BlogPost,
+        verbose_name=_("blog post"),
+        on_delete=models.CASCADE,
+        related_name="cover_image",
+    )
+    image = ImageModelField(
+        upload_to='blog_cover_images',
+        verbose_name=_('image'),
+        help_text=_("image resolution 822 × 522 pixels"),
+    )
+
+    class Meta:
+        verbose_name = _("blog cover image")
+        verbose_name_plural = _("blog cover images")
+
+    def __str__(self) -> str:
+        return f"{self.blog.title} - cover image"
 
 
 class BlogComment(models.Model):
-    blog = models.ForeignKey(BlogPost, on_delete=models.CASCADE, related_name='comments')
-    parent = models.ForeignKey('self', on_delete=models.CASCADE, related_name='replies', null=True, blank=True)
-    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='blog_comments')
-    text = models.TextField()
-    rating = models.PositiveSmallIntegerField(default=0)
-    created_at = models.DateTimeField(auto_now_add=True)
+    blog = models.ForeignKey(
+        BlogPost,
+        on_delete=models.CASCADE,
+        related_name='comments',
+        verbose_name=_("blog post"),
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        verbose_name=_("user"),
+        on_delete=models.SET_NULL,
+        related_name="blog_comments",
+        null=True,
+        blank=True,
+    )
+    comment = models.TextField(
+        verbose_name=_("comment"),
+    )
+    rating = models.PositiveSmallIntegerField(
+        verbose_name=_("rating"),
+        default=0,
+        validators=[MinValueValidator(0), MaxValueValidator(5)],
+    )
+    created_at = CreatedAtModelField()
 
     class Meta:
-        ordering = ('-created_at',)
+        verbose_name = _("blog comment")
+        verbose_name_plural = _("blog comments")
+        constraints = [
+            models.CheckConstraint(
+                condition=(Q(rating__gte=0) & Q(rating__lte=5)),
+                name="blog_comment_rating_0_5",
+            ),
+        ]
 
-    def has_reply(self):
-        if self.parent:
-            return True
-        else:
-            return False
-    has_reply.short_description = 'has reply'
-
-    def __str__(self):
-        return f'{self.user} - {self.text[:20]}'
+    def __str__(self) -> str:
+        author = self.user or _("Deleted user")
+        return f"{author} - {self.comment[:40]}"

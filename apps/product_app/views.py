@@ -1,6 +1,6 @@
 from django.shortcuts import render
 from django.views.generic import View
-from .models import Category, Product, ProductComment, ProductImage
+from .models import CategoryModel, Product, ProductComment, ProductImageModel
 from hitcount.views import HitCountDetailView
 from django.http import JsonResponse
 from django.core.paginator import Paginator
@@ -11,7 +11,111 @@ import logging
 
 
 LOGGER = logging.getLogger()
-
+# from django.utils import timezone
+# from django.views import View
+# from django.core.paginator import Paginator
+# from django.shortcuts import render
+# from django.db.models import Q, Prefetch
+#
+# from .models import Product, ProductImageModel
+# from .forms import ProductFilterForm
+#
+# def annotate_effective_price(queryset):
+#     now = timezone.now()
+#
+#     return queryset.annotate(
+#         effective_price=Case(
+#             When(
+#                 Q(special_price__isnull=False)
+#                 & (
+#                     Q(special_price_time__isnull=True)
+#                     | Q(special_price_time__gt=now)
+#                 ),
+#                 then=F("special_price"),
+#             ),
+#             default=F("base_price"),
+#             output_field=BigIntegerField(),
+#         )
+#     )
+#
+# class BaseProductListView(View):
+#     template_name = "product_app/products.html"
+#     paginate_by = 9
+#
+#     def get_queryset(self):
+#         raise NotImplementedError
+#
+#     def apply_filters(self, queryset, form):
+#         if not form.is_valid():
+#             return queryset.none()
+#
+#         data = form.cleaned_data
+#
+#         search = data.get("search")
+#
+#         if search:
+#             queryset = queryset.filter(
+#                 Q(name__icontains=search)
+#                 | Q(english_name__icontains=search)
+#             )
+#
+#         if data.get("existCheck"):
+#             queryset = queryset.filter(
+#                 availability=True,
+#                 quantity__gt=0,
+#             )
+#
+#         if data.get("secondHand"):
+#             queryset = queryset.filter(
+#                 second_hand=True,
+#             )
+#
+#         price_range = data.get("range")
+#
+#         if price_range:
+#             minimum, maximum = price_range
+#
+#             queryset = annotate_effective_price(
+#                 queryset
+#             ).filter(
+#                 effective_price__gte=minimum,
+#                 effective_price__lte=maximum,
+#             )
+#
+#         return queryset
+#
+#     def get(self, request, *args, **kwargs):
+#         queryset = self.get_queryset()
+#
+#         form = ProductFilterForm(request.GET)
+#         queryset = self.apply_filters(queryset, form)
+#
+#         paginator = Paginator(
+#             queryset,
+#             self.paginate_by,
+#         )
+#
+#         products = paginator.get_page(
+#             request.GET.get("page")
+#         )
+#
+#         if not products.object_list.exists():
+#             return render(
+#                 request,
+#                 "product_app/no-product.html",
+#                 {"filter_form": form},
+#             )
+#
+#         return render(
+#             request,
+#             self.template_name,
+#             {
+#                 "products": products,
+#                 "search_query": form.data.get("search", ""),
+#                 "filter_form": form,
+#             },
+#         )
+#
 
 class ProductDetailView(HitCountDetailView):
     model = Product
@@ -27,7 +131,7 @@ class ProductDetailView(HitCountDetailView):
             Product.objects
             .prefetch_related(
                 'color',
-                Prefetch('images', queryset=ProductImage.objects.only('image')),
+                Prefetch('images', queryset=ProductImageModel.objects.only('image')),
             )
             .filter(availability=True, second_hand=product.second_hand, category__general_category=product.category.general_category)
             .exclude(slug=product.slug)
@@ -112,7 +216,7 @@ class ProductListView(View):
 
         products = Product.objects.prefetch_related(
             'color',
-            Prefetch('images', queryset=ProductImage.objects.only('image')),
+            Prefetch('images', queryset=ProductImageModel.objects.only('image')),
         ).defer(
             'description', 'specification', 'introduction', 'category',
         ).order_by(
@@ -142,7 +246,7 @@ class ProductCategoryView(BaseProductView):
             Q(category__slug=slug) | Q(category__parent_category__slug=slug)
         ).prefetch_related(
             'color',
-            Prefetch('images', queryset=ProductImage.objects.only('image')),
+            Prefetch('images', queryset=ProductImageModel.objects.only('image')),
         ).defer(
             'description', 'specification', 'introduction', 'category'
         ).order_by('-availability', 'disable_order')
@@ -154,19 +258,19 @@ class ProductGeneralCategoryView(BaseProductView):
             category__general_category__slug=slug
         ).prefetch_related(
             'color',
-            Prefetch('images', queryset=ProductImage.objects.only('image')),
+            Prefetch('images', queryset=ProductImageModel.objects.only('image')),
         ).defer(
             'description', 'specification', 'introduction', 'category'
         ).order_by('-availability', 'disable_order')
 
 
 def mobile_category_partial(request, category_id):
-    categories = Category.objects.filter(general_category_id=category_id).only('title', 'slug')
+    categories = CategoryModel.objects.filter(general_category_id=category_id).only('title', 'slug')
     context = {'categories': categories}
     return render(request, 'templates/includes/mobile_category.html', context)
 
 
 def category_partial(request, category_id):
-    categories = Category.objects.filter(general_category_id=category_id).only('title', 'slug')
+    categories = CategoryModel.objects.filter(general_category_id=category_id).only('title', 'slug')
     context = {'categories': categories}
     return render(request, 'templates/includes/category.html', context)

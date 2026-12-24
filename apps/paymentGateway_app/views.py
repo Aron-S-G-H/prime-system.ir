@@ -1,8 +1,8 @@
 from django.shortcuts import render
-from utils.email import send_email_notif_to_admin
+from core.services.email import send_email_notif_to_admin
 from utils.encrypt_data import is_valid_uuid
-from apps.cart_app.models import UserOrder
-from utils.sms import send_verify_order_sms
+from apps.cart_app.models import OrderModel
+from core.services.sms import send_verify_order_sms
 from django.core.cache import cache
 from celery.result import AsyncResult
 from celery.exceptions import TimeoutError
@@ -25,7 +25,7 @@ def verify(request, order_uuid):
                 expires=30,
             )
             try:
-                user_order = UserOrder.objects.get(id=int(order_id))
+                user_order = OrderModel.objects.get(id=int(order_id))
                 user_order.is_paid = True
                 user_order.save()
                 send_verify_sms = send_verify_order_sms.apply_async(

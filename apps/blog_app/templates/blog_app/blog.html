@@ -1,12 +1,22 @@
 {% extends 'templates/base.html' %}
-{% load jalali_tags %}
+{% load i18n jalali_tags %}
 
 {% block header %}
-    <meta name="description" content="در بخش وبلاگ پرایم سیستم جدیدترین مقالات و بینش ها را کاوش کنید"/>
-    <meta name="robots" content="index, follow" />
-    <meta name="canonical" content="https://prime-system.ir/blogs/" />
-    <meta name="keywords" content="وبلاگ, مقالات تکنولوژی, تجهیزات الکترونیک, خرید آنلاین, بررسی محصولات, آموزش تعمیرات, نقد و بررسی, اخبار تکنولوژی, پرایم سیستم, راهنمای خرید, نکات فنی, محصولات الکترونیک, بلاگ فروشگاهی, راهنمای تعمیرات, تکنولوژی روز">    <title>وبلاگ</title>
-    <title>وبلاگ</title>
+    {% if selected_category %}
+        <title>مقالات دسته‌بندی {{ selected_category }} | وبلاگ پرایم سیستم</title>
+        <meta name="description" content="جدیدترین مقالات و آموزش‌های تخصصی مرتبط با {{ selected_category }} در وبلاگ پرایم سیستم." />
+    {% elif selected_tag %}
+        <title>مقالات با برچسب {{ selected_tag }} | وبلاگ پرایم سیستم</title>
+        <meta name="description" content="مجموعه مقالات و راهنماهای مرتبط با {{ selected_tag }} در پرایم سیستم." />
+    {% else %}
+        <title>وبلاگ و مقالات تخصصی | پرایم سیستم</title>
+        <meta name="description" content="در بخش وبلاگ پرایم سیستم جدیدترین مقالات، تحلیل‌ها و راهنماهای تخصصی را کاوش کنید." />
+    {% endif %}
+    {% if search_query or selected_tag %}
+        <meta name="robots" content="noindex, follow" />
+    {% else %}
+        <meta name="robots" content="index, follow" />
+    {% endif %}
 {% endblock %}
 
 {% block main %}
@@ -15,8 +25,8 @@
         <div class="container-fluid">
             <nav aria-label="breadcrumb" class="my-lg-0 my-2">
                 <ol class="breadcrumb mb-0">
-                    <li class="breadcrumb-item"><a href="{% url 'main:Home_page' %}" class="font-14 text-muted">خانه</a></li>
-                    <li class="breadcrumb-item active main-color-one-color font-14" aria-current="page">وبلاگ</li>
+                    <li class="breadcrumb-item"><a href="{% url 'main:home' %}" class="font-14 text-muted">صفحه اصلی</a></li>
+                    <li class="breadcrumb-item active main-color-one-color font-14" aria-current="page">وبلاگ و مقالات</li>
                 </ol>
             </nav>
         </div>
@@ -28,6 +38,7 @@
             <div class="row gy-2">
                 <div class="col-lg-3 order-lg-1 order-2">
                     <div class="item-boxs">
+
                         <div class="item-box bg-white shadow-box">
                             <div class="title">
                                 <div class="d-flex align-items-center justify-content-between">
@@ -38,11 +49,11 @@
                                 </div>
                             </div>
                             <div class="desc collapse show" id="collapseItemBoxSearch">
-                                <form action="">
+                                <form action="{% url 'blog:list' %}" method="get">
                                     <div class="position-relative">
-                                        <input type="text" name="search"
+                                        <input type="search" name="search" value="{{ search_query }}"
                                             class="form-control font-14 rounded-pill text-muted py-3 border-muted bg-light"
-                                            placeholder="نام محصول مورد نظر خود را وارد کنید">
+                                            placeholder="{% translate 'Search by article title' %}">
                                         <button type="submit"
                                             class="position-absolute top-50 translate-middle-y btn rounded-circle border-0"
                                             style="left: 5px;">
@@ -55,6 +66,7 @@
                                 </form>
                             </div>
                         </div>
+
                         {% if blog_categories %}
                         <div class="item-box bg-white shadow-box">
                             <div class="title">
@@ -69,7 +81,7 @@
                                             <span>{{ category.name }}</span>
                                         </div>
                                         <div>
-                                            <span class="fw-bold font-16">({{ category.blogs.count }})</span>
+                                            <span class="fw-bold font-16">({{ category.published_post_count }})</span>
                                         </div>
                                     </div>
                                 </a>
@@ -77,6 +89,7 @@
                             </div>
                         </div>
                         {% endif %}
+
                         {% if blog_tags %}
                         <div class="item-box bg-white shadow-box">
                             <div class="title">
@@ -104,33 +117,40 @@
                                 <div class="shadow-box">
                                     <div class="card shadow-inner border-muted">
                                         <div class="image-blog text-center">
-                                            <img src="{{ blog.poster.poster.url }}" class="img-fluid rounded-2" loading="lazy" alt="{{ blog.slug }}">
+                                            {% if blog.cover_image and blog.cover_image.image %}
+                                                <img src="{{ blog.cover_image.image.url }}" class="img-fluid rounded-2" loading="lazy" alt="{{ blog.title }}">
+                                            {% endif %}
                                             <div class="blog-desc p-0 px-2 position-absolute bottom-0">
                                                 <div class="d-flex justify-content-between align-items-center my-2">
                                                     <div class="like">
                                                         <span class="icon">
                                                             <i class="bi bi-person"></i>
                                                         </span>
-                                                        <span class="counter font-12">{{ blog.author }}</span>
+                                                        <span class="counter font-12">{{ blog.author|default:_("unknown author") }}</span>
                                                     </div>
                                                     <div class="date">
                                                         <span class="icon">
                                                             <i class="bi bi-calendar-event"></i>
                                                         </span>
-                                                        <span class="font-12">{{ blog.created_at|to_jalali:"%Y/%m/%d" }}</span>
+                                                        <span class="font-12">
+                                                            {% if LANGUAGE_CODE == "fa" %}
+                                                                {{ blog.created_at|to_jalali:"%Y/%m/%d" }}
+                                                            {% else %}
+                                                                {{ blog.created_at|date:"M j, Y" }}
+                                                            {% endif %}
+                                                        </span>
                                                     </div>
                                                 </div>
                                             </div>
                                         </div>
                                         <div class="card-body">
                                             <h5 class="card-title font-15 text-overflow-2">{{ blog.title }}</h5>
-                                            <p class="card-text text-overflow-3 font-13 text-justify">{{ blog.introduction|truncatewords:25 }}</p>
-                                            <a href="{% url 'blog:detail' blog.slug %}" class="span-primary rounded-3 font-14 shadow-md">مشاهده</a>
+                                            <a href="{% url 'blog:detail' blog.slug %}" class="span-primary rounded-3 font-14 shadow-md">مشاهده مقاله</a>
                                             <div
                                                 class="my-card-footer mt-3 d-flex justify-content-center border-top pt-2 border-muted">
                                                 <div class="btn-group" role="group">
                                                     <span class="btn border-0 bg-dark text-white btn-sm" style="border-top-right-radius:20px;border-bottom-right-radius:20px">{{ blog.category.name }}</span>
-                                                    <span class="btn border-0 bg-primary text-white btn-sm" style="border-top-left-radius:20px;border-bottom-left-radius:20px">{{ blog.comments.count }} دیدگاه</span>
+                                                    <span class="btn border-0 bg-primary text-white btn-sm" style="border-top-left-radius:20px;border-bottom-left-radius:20px">{{ blog.comment_count }} دیدگاه</span>
                                                 </div>
                                             </div>
                                         </div>
@@ -141,46 +161,33 @@
                         </div>
                         {% if blog_list.has_other_pages %}
                         <div class="my-paginate my-4">
-                            <nav aria-label="Page navigation example">
+                            <nav aria-label="{% translate 'pagination' %}">
                                 <ul class="pagination justify-content-center">
                                     {% if blog_list.has_previous %}
                                         <li class="page-item">
-                                            <a class="page-link rounded-3" href="?page={{ blogs_list.previous_page_number }}" role="button">
-                                                <i class="bi bi-chevron-right"></i>
-                                            </a>
-                                        </li>
-                                    {% else %}
-                                        <li class="page-item disabled">
-                                            <a class="page-link rounded-3" href="#" role="button">
+                                            <a class="page-link rounded-3"
+                                               href="?{% if pagination_query %}{{ pagination_query }}&{% endif %}page={{ blog_list.previous_page_number }}">
                                                 <i class="bi bi-chevron-right"></i>
                                             </a>
                                         </li>
                                     {% endif %}
 
-                                    {% for i in blog_list.paginator.page_range %}
-                                        {% if blog_list.number == i %}
-                                            <li class="page-item active">
-                                                <a class="page-link rounded-3" href="?page={{ i }}">{{ i }}</a>
-                                            </li>
-                                        {% else %}
-                                            <li class="page-item">
-                                                <a class="page-link rounded-3" href="?page={{ i }}">{{ i }}</a>
-                                            </li>
-                                        {% endif %}
+                                    {% for page_number in blog_list.paginator.page_range %}
+                                        <li class="page-item {% if blog_list.number == page_number %}active{% endif %}">
+                                            <a class="page-link rounded-3"
+                                                href="?{% if pagination_query %}{{ pagination_query }}&{% endif %}page={{ page_number }}">
+                                                {{ page_number }}
+                                            </a>
+                                        </li>
                                     {% endfor %}
 
                                     {% if blog_list.has_next %}
                                         <li class="page-item">
-                                            <a class="page-link rounded-3" href="?page={{ blogs_list.next_page_number }}" role="button">
+                                            <a class="page-link rounded-3"
+                                                href="?{% if pagination_query %}{{ pagination_query }}&{% endif %}page={{ blog_list.next_page_number }}">
                                                 <i class="bi bi-chevron-left"></i>
                                             </a>
-                                        </li>
-                                    {% else %}
-                                        <li class="page-item disabled">
-                                            <a class="page-link rounded-3" href="#" role="button">
-                                                <i class="bi bi-chevron-left"></i>
-                                            </a>
-                                        </li>
+                                            </li>
                                     {% endif %}
                                 </ul>
                             </nav>
@@ -193,5 +200,4 @@
         </div>
     </div>
     <!-- end main-data -->
-
 {% endblock %}

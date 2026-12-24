@@ -10,9 +10,9 @@ class StaticSiteMap(Sitemap):
 
     def items(self):
         return [
-            'main:AboutUs_Page',
-            'main:Home_page',
-            'contact_us:Contact_page',
+            'main:home',
+            'main:about',
+            'contact:page',
             'account:login',
             'account:register',
             'blog:list',

@@ -1,13 +1,10 @@
 {% extends 'templates/base.html' %}
-{% load humanize %}
-{% load jalali_tags %}
+{% load humanize jalali_tags %}
 
 {% block header %}
     <meta name="description" content="فروشگاه تجهیزات الکترونیکی پرایم سیستم، فروش انواع تجهیرات الکترونیک اعم از کیس و کیبورد و مانیتور نو و استوک و دست دوم"/>
     <meta name="robots" content="index, follow" />
-    <meta name="canonical" content="https://www.prime-system.ir, https://prime-system.ir" />
-    <meta name="keywords" content="پرایم سیستم, prime system, فروشگاه آنلاین پرایم سیستم, خرید تجهیزات الکترونیک,استوک و نو, فروش لپ‌تاپ, فروش قطعات کامپیوتر, پیکربندی شبکه,اسمبل سیستم"/>
-    <title>پرایم سیستم</title>
+    <title>صفحه اصلی | پرایم سیستم</title>
 {% endblock %}
 
 {% block main %}
@@ -247,18 +244,18 @@
     {% endif %}
     <!-- end main category -->
 
-    {% if small_banners %}
+    {% if square_banners %}
     <div class="banner py-20">
         <div class="container-fluid">
             <div class="row">
-                {% for banner in small_banners %}
+                {% for banner in square_banners %}
                     <div class="col-md-3 col-6 mt-md-0 mt-2">
                     {% if banner.url %}
                         <a href="{{ banner.url }}">
-                            <img src="{{ banner.image.url }}" class="img-fluid rounded-3 shadow-box" loading="lazy" alt="small-banner{{ banner.id }}">
+                            <img src="{{ banner.image.url }}" class="img-fluid rounded-3 shadow-box" loading="lazy" alt="square_banners{{ banner.id }}">
                         </a>
                     {% else %}
-                        <img src="{{ banner.image.url }}" class="img-fluid rounded-3 shadow-box" loading="lazy" alt="small-banner{{ banner.id }}">
+                        <img src="{{ banner.image.url }}" class="img-fluid rounded-3 shadow-box" loading="lazy" alt="square_banners{{ banner.id }}">
                     {% endif %}
                     </div>
                 {% endfor %}
@@ -362,18 +359,18 @@
     {% endif %}
     <!-- end product box -->
 
-    {% if large_banners %}
+    {% if rectangle_banners %}
     <div class="banner py-20">
         <div class="container-fluid">
             <div class="row">
-                {% for banner in large_banners %}
+                {% for banner in rectangle_banners %}
                     <div class="col-md-6 mt-md-0 mt-2">
                     {% if banner.url %}
                         <a href="{{ banner.url }}">
-                            <img src="{{ banner.image.url }}" class="img-fluid rounded-3 shadow-box" loading="lazy" alt="large-banner{{ banner.id }}">
+                            <img src="{{ banner.image.url }}" class="img-fluid rounded-3 shadow-box" loading="lazy" alt="rectangle_banners{{ banner.id }}">
                         </a>
                     {% else %}
-                        <img src="{{ banner.image.url }}" class="img-fluid rounded-3 shadow-box" loading="lazy" alt="large-banner{{ banner.id }}">
+                        <img src="{{ banner.image.url }}" class="img-fluid rounded-3 shadow-box" loading="lazy" alt="rectangle_banners{{ banner.id }}">
                     {% endif %}
                     </div>
                 {% endfor %}
@@ -540,7 +537,7 @@
                         <div class="swiper-slide">
                             <a href="{% url 'blog:detail' blog.slug %}" title="{{ blog.english_title }}">
                                 <div class="image-blog text-center">
-                                    <img src="{{ blog.poster.poster.url }}" class="img-fluid" alt="{{ blog.slug }}" loading="lazy">
+                                    <img src="{{ blog.cover_image.image.url }}" class="img-fluid" alt="{{ blog.title }}" loading="lazy">
                                     <div class="blog-desc position-absolute bottom-0">
                                         <h6 class="font-14">{{ blog.title }}</h6>
                                         <div class="d-flex justify-content-between align-items-center my-2">
@@ -548,7 +545,7 @@
                                                 <span class="icon">
                                                     <i fill="currentColor" class="bi bi-box-seam"></i>
                                                 </span>
-                                                <span class="counter font-12">{{ blog.category.name }}</span>
+                                                <span class="counter font-12">{{ blog.category.title }}</span>
                                             </div>
                                             <div class="date">
                                                 <span class="font-12">{{ blog.created_at|to_jalali:"%Y/%m/%d" }}</span>

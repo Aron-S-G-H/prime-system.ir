@@ -1,18 +1,16 @@
-from django.shortcuts import render, redirect, get_object_or_404
-from .cart_module import Cart
-from django.http import JsonResponse
-from apps.product_app.models import Product
-from django.contrib.auth.mixins import LoginRequiredMixin
-from .forms import CheckoutForm
-from django.views.generic import TemplateView, View
-import json
 from utils.encrypt_data import encrypt_data
 from django.core.cache import cache
-from .models import UserOrder, ProductOrder
-import logging
-
-
-LOGGER = logging.getLogger()
+import json
+from django.core.exceptions import ValidationError
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.translation import gettext_lazy as _
+from django.views import View
+from django.views.generic import TemplateView
+from apps.product_app.models import Product
+from .cart_module import Cart
+from .forms import CheckoutForm
+from .services import create_pending_order
 
 
 class CartDetailView(TemplateView):
@@ -20,108 +18,84 @@ class CartDetailView(TemplateView):
 
 
 class CartAddView(View):
-    def get(self, request, pk):
-        product = get_object_or_404(Product, id=pk)
-        cart = Cart(request)
-        quantity = 1
-        if cart.check_quantity(product, quantity):
-            cart.add(product, quantity)
-        return redirect('cart:detail')
+    http_method_names = ["post"]
 
-    def post(self, request, pk):
-        quantity = request.POST.get('quantity')
-        try:
-            product = Product.objects.get(id=pk)
-        except Product.DoesNotExist:
-            return JsonResponse({'status': 404})
+    def post(self, request, product_id):
+        product = get_object_or_404(Product, pk=product_id)
         cart = Cart(request)
-        if int(quantity) > product.quantity or not cart.check_quantity(product, quantity):
-            return JsonResponse({'status': 400})
-        cart.add(product, quantity)
-        return JsonResponse({'status': 200})
+        try:
+            quantity = request.POST.get("quantity", "1")
+            cart.add(product, quantity)
+        except ValidationError as error:
+            return JsonResponse({"message": error.messages[0]}, status=400)
+        return JsonResponse({"message": _("Product added to cart."), "cart_quantity": cart.cart_quantity}, status=201)
 
 
 class CartRemoveView(View):
-    def get(self, request, unique_id):
+    http_method_names = ["post"]
+
+    def post(self, request, product_id):
         cart = Cart(request)
-        cart.delete(unique_id)
-        return JsonResponse({'status': 200})
+        cart.delete(product_id)
+        return JsonResponse({"message": _("Product removed from cart."), "cart_quantity": cart.cart_quantity},status=200)
 
 
 class CartUpdateView(View):
+    http_method_names = ["post"]
+
     def post(self, request):
-        update_quantity_list = request.POST.get('data')
-        update_quantity_list = json.loads(update_quantity_list)
+        raw_data = request.POST.get("data", "")
+        try:
+            quantities = json.loads(raw_data)
+        except (TypeError, ValueError):
+            return JsonResponse({"message": _("Invalid cart data.")}, status=400)
         cart = Cart(request)
-        for unique_id in update_quantity_list:
-            if unique_id in cart.cart:
-                product = cart.cart[unique_id]
-                if int(update_quantity_list[unique_id]) > Product.objects.get(id=int(product['product_id'])).quantity:
-                    return JsonResponse({'status': 400})
-                else:
-                    product['quantity'] = int(update_quantity_list[unique_id])
-        cart.save()
-        return JsonResponse({'status': 200})
+        try:
+            cart.update_quantities(quantities)
+        except ValidationError as error:
+            return JsonResponse({"message": error.messages[0]}, status=400)
+        return JsonResponse({"message": _("Cart updated successfully."), "total": cart.total, "cart_quantity": cart.cart_quantity}, status=200)
 
 
-class CheckOutView(LoginRequiredMixin, View):
-    login_url = '/accounts/login'
-
+class CheckoutView(View):
     def get(self, request):
         cart = Cart(request)
-        if cart.cart_quantity() == 0:
-            return redirect('cart:detail')
-        form = CheckoutForm(initial={
-            'first_name': request.user.first_name,
-            'last_name': request.user.last_name,
-            'email': request.user.email,
-            'phone': request.user.phone,
-        })
-        return render(request, 'cart_app/checkout.html', {'form': form})
+        if not cart.cart_quantity:
+            return redirect("cart:detail")
+        form = CheckoutForm(
+            initial={
+                "first_name": request.user.first_name,
+                "last_name": request.user.last_name,
+                "phone": request.user.phone,
+            }
+        )
+        return render(request, "cart_app/checkout.html", {"form": form})
 
     def post(self, request):
         cart = Cart(request)
+        if not cart.cart_quantity:
+            return redirect("cart:detail")
         form = CheckoutForm(request.POST)
-        phone_number = request.user.phone
-        user_full_name = request.user.get_full_name()
-        if form.is_valid():
-            data = form.cleaned_data
-            order = UserOrder.objects.create(
+        if not form.is_valid():
+            return render(request, "cart_app/checkout.html", {"form": form}, status=400)
+        try:
+            order = create_pending_order(
                 user=request.user,
-                total_price=cart.total(),
-                first_name=data['first_name'],
-                last_name=data['last_name'],
-                email=data['email'],
-                phone=data['phone'],
-                state=data['state'],
-                postal_code=data['postal_code'],
-                address=data['address'],
-                note=data['note'],
+                checkout_data=form.cleaned_data,
+                cart=cart,
             )
-            for item in cart:
-                ProductOrder.objects.create(
-                    order=order,
-                    product=item['product'],
-                    product_unique_id=item['unique_id'],
-                    product_price=item['price'],
-                    quantity=item['quantity'],
-                    item_total=item['total'],
-                )
+        except ValidationError as error:
+            form.add_error(None, error)
+            return render(request, "cart_app/checkout.html", {"form": form}, status=400)
 
-            order_uuid = str(order.order_uuid)
-            order_id = order.id
-            cache.set(order_uuid, order_id, timeout=600)
-            amount = f'{cart.total()}0'
-            data = {'amount': amount, 'order_id': order_id}
-            context = {
-                'order_uuid': order_uuid,
-                'data': encrypt_data(data),
-            }
-            cart.remove_cart()
-            LOGGER.warning(f'\nRedirecting to paymentGateway => \nOrderID: {order_id} \nUser: {phone_number} - {user_full_name}')
-            return render(request, 'cart_app/redirect_to_payment.html', context)
-        errors = {field: error for field, errors in form.errors.items() for error in errors}
-        field = list(errors.keys())[0]
-        error_message = list(errors.values())[0]
-        LOGGER.warning(f'\nCheckOutView Error => \nUser: {phone_number} - {user_full_name} \nfield: {field} \nmessage: {error_message} \ndata: {request.POST.get(field)}')
-        return render(request, 'cart_app/checkout.html', {'form': form, 'error_message': error_message, 'field': field})
+        order_uuid = str(order.order_uuid)
+        order_id = order.id
+        cache.set(order_uuid, order_id, timeout=600)
+        amount = f'{cart.total}0'
+        data = {'amount': amount, 'order_id': order_id}
+        context = {
+            'order_uuid': order_uuid,
+            'data': encrypt_data(data),
+        }
+        cart.clear()
+        return render(request, 'cart_app/redirect_to_payment.html', context)

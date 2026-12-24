@@ -5,6 +5,7 @@
 <head>
     {% include 'templates/includes/meta_tags.html' %}
     {% block header %}{% endblock %}
+    <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}" />
     <link rel="stylesheet" href="{% static 'css/bootstrap.rtl.min.css' %}">
     <link rel="stylesheet" href="{% static 'font/bootstrap-icon/bootstrap-icons.css' %}">
     <link rel="stylesheet" href="{% static 'plugin/waves/waves.min.css' %}">
@@ -89,7 +90,8 @@
     <script src="{% static 'plugin/bootstrap-slider/bootstrap-slider.min.js' %}"></script>
     <script>
         $(document).ready(function () {
-        ////slider range
+            $("table").addClass("table table-responsive");
+            ////slider range
             $(".catRange").slider({
                 id: "slider5b",
                 min: 1000000,
@@ -127,29 +129,24 @@
         // config floating contact
         $('#btncollapzion').Collapzion({
             _child_attribute: [
-                {% if information.phone_number %}
+                {% if site_settings.phone_number %}
                 {
                     'label': 'پشتیبانی تلفنی',
-                    'url': 'tel:{{ information.phone_number }}',
+                    'url': 'tel:{{ site_settings.phone_number }}',
                     'icon': 'bi bi-telephone'
                 },
                 {% endif %}
-                {% if information.telegram_id %}
-                {
-                    'label': 'پشتیبانی تلگرام',
-                    'url': 'https://t.me/{{ information.telegram_id }}',
-                    'icon': 'bi bi-telegram'
-                },
-                {% endif %}
+                {% if site_settings.whatsapp_number %}
                 {
                     'label': 'پشتیبانی واتس اپ',
-                    'url': 'https://wa.me/09351588287',
+                    'url': 'https://wa.me/{{ site_settings.whatsapp_number }}',
                     'icon': 'bi bi-whatsapp'
                 },
-                {% if information.email %}
+                {% endif %}
+                {% if site_settings.email %}
                 {
                     'label': 'ارسال ایمیل',
-                    'url': 'mailto:{{ information.email }}',
+                    'url': 'mailto:{{ site_settings.email }}',
                     'icon': 'bi bi-envelope-heart'
                 },
                 {% endif %}

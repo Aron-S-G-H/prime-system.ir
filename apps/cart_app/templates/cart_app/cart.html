@@ -19,7 +19,7 @@
                     <img src="{% static 'image/empty-cart.svg' %}" class="d-block mx-auto" alt="empty-cart">
                     <h5 class="h5 text-center my-3">سبد خرید شما خالی است</h5>
                     <div class="text-center">
-                        <a href="{% url 'main:Home_page' %}" class="btn border-0 main-color-one-bg rounded-pill">ادامه خرید از فروشگاه</a>
+                        <a href="{% url 'main:home' %}" class="btn border-0 main-color-one-bg rounded-pill">ادامه خرید از فروشگاه</a>
                     </div>
                 </div>
             </div>
@@ -149,7 +149,7 @@
                                 <i class="bi bi-emoji-kiss"></i>
                             </a>
                             {% else %}
-                            <a href="{% url 'account:login' %}?next={% url 'cart:detail' %}" class="btn mt-3 w-100 py-3 border-0 btn-warning waves-effect waves-light">وارد حساب کاربری خود شوید
+                            <a href="{% url 'auth:login' %}?next={% url 'cart:detail' %}" class="btn mt-3 w-100 py-3 border-0 btn-warning waves-effect waves-light">وارد حساب کاربری خود شوید
                                 <i class="bi bi-box-arrow-in-right"></i>
                             </a>
                             {% endif %}

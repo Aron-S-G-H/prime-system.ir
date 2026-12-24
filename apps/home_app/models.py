@@ -1,108 +1,170 @@
-from utils.mixins import ImagePropertyMixin, TimeStampMixin
-from utils.abstract_models import BaseBannerModel, models
-from django_ckeditor_5.fields import CKEditor5Field
-from django.utils.html import mark_safe
-from django.template.defaultfilters import truncatewords
-from django.conf import settings
+from django.core.validators import RegexValidator
+from django.db import models
+from core.fields.model_fields import EditorModelField
+from core.fields.model_fields import PhoneNumberModelField, ImageModelField, FileModelField
+from django.utils.translation import gettext_lazy as _
 
+class AbstractBannerModel(models.Model):
+    url = models.URLField(
+        blank=True,
+        verbose_name=_('url'),
+        help_text=_('target page URL'),
+    )
+    is_visible = models.BooleanField(
+        default=True,
+        db_default=True,
+        verbose_name=_('visibility'),
+        help_text=_('is banner visible'),
+    )
 
-class SliderBanner(BaseBannerModel):
-    image = models.ImageField(upload_to='slider-banner', help_text='2048 × 427 px')
-    phone_image = models.ImageField(upload_to='slider-banner/phone', help_text='To display in mobile size - 1780 × 890 px')
+    class Meta:
+        abstract = True
 
-    def image_preview(self):
-        return mark_safe(f'<img src = "{self.image.url}" width = "250"/>')
-    image_preview.short_description = 'Image'
+class SliderBannerModel(AbstractBannerModel):
+    image = ImageModelField(
+        upload_to='slider_banners',
+        verbose_name=_('desktop banner'),
+        help_text=_('desktop banner resolution 2048 × 427 px'),
+    )
+    phone_image = ImageModelField(
+        upload_to='slider_banners/phone',
+        verbose_name=_('phone banner'),
+        help_text=_('phone banner resolution 1780 × 890 px'),
+    )
 
     def __str__(self):
-        return self.image.url
+        return self.image.name
+
+    class Meta:
+        verbose_name = _("slider banner")
+        verbose_name_plural = _("slider banners")
 
 
-class SmallBanner(ImagePropertyMixin, BaseBannerModel):
-    image = models.ImageField(upload_to='small-banner', width_field='width', height_field='height', help_text='400 × 300 px')
+class SquareBannerModel(AbstractBannerModel):
+    image = ImageModelField(
+        upload_to='square_banners',
+        verbose_name=_('square banner'),
+        help_text=_('banner resolution 1080 × 1080 px'),
+    )
 
-    def image_preview(self):
-        return mark_safe(f'<img src = "{self.image.url}" width = "100"/>')
-    image_preview.short_description = 'Image'
+    def __str__(self):
+        return self.image.name
+
+    class Meta:
+        verbose_name = _("square banner")
+        verbose_name_plural = _("square banners")
+
+
+class RectangleBannerModel(AbstractBannerModel):
+    image = ImageModelField(
+        upload_to='rectangle_banners',
+        verbose_name=_('rectangle banner'),
+        help_text=_('banner resolution 820 × 328 px'),
+    )
+
+    def __str__(self):
+        return self.image.name
+
+    class Meta:
+        verbose_name = _("rectangle banner")
+        verbose_name_plural = _("rectangle banners")
+
+
+class SiteSettingModel(models.Model):
+    logo = ImageModelField(
+        upload_to='site_logo',
+        verbose_name=_('site logo'),
+        help_text=_('logo resolution 1000 × 300 px'),
+    )
+    address = models.CharField(
+        max_length=150,
+        blank=True,
+        verbose_name=_('address'),
+        help_text=_('150 characters'),
+    )
+    email = models.EmailField(
+        blank=True,
+        verbose_name=_('email'),
+    )
+    call_center = models.CharField(
+        max_length=8,
+        blank=True,
+        validators=[RegexValidator(
+            regex=r'^\d{8}$',
+            message=_('call center number must be exactly 8 digits'),
+            code='invalid_call_center',
+        )],
+        verbose_name=_('call center'),
+        help_text=_('8 digits'),
+    )
+    phone_number = PhoneNumberModelField(blank=True)
+    second_phone_number = PhoneNumberModelField(
+        blank=True,
+        verbose_name=_('second phone number'),
+    )
+    whatsapp_number = PhoneNumberModelField(
+        blank=True,
+        verbose_name=_('whatsapp number'),
+    )
+    instagram_id = models.CharField(
+        max_length=24,
+        blank=True,
+        verbose_name=_('instagram id'),
+        help_text=_('24 characters'),
+    )
+    about_us_title= models.CharField(
+        max_length=48,
+        verbose_name=_('about us title'),
+        help_text=_('48 characters'),
+    )
+    about_us_content = EditorModelField()
 
     def save(self, *args, **kwargs):
-        self.size = self.image.size / 1000
-        super(SmallBanner, self).save(*args, **kwargs)
+        self.pk = 1 # always save on instance 1
+        super().save(*args, **kwargs)
 
-    def __str__(self):
-        return self.image.url
+    @classmethod
+    def load(cls):
+        obj, created = cls.objects.get_or_create(pk=1)
+        return obj
 
-
-class LargeBanner(ImagePropertyMixin, BaseBannerModel):
-    image = models.ImageField(upload_to='large-banner', width_field='width', height_field='height', help_text='820 × 328 px')
-
-    def image_preview(self):
-        return mark_safe(f'<img src = "{self.image.url}" width = "130"/>')
-    image_preview.short_description = 'Image'
-
-    def save(self, *args, **kwargs):
-        self.size = self.image.size / 1000
-        super(LargeBanner, self).save(*args, **kwargs)
-
-    def __str__(self):
-        return self.image.url
+    class Meta:
+        verbose_name = _("site setting")
+        verbose_name_plural = _("site settings")
 
 
-class Information(models.Model):
-    logo = models.ImageField(upload_to='logo', help_text='1000 × 300 px')
-    address = models.CharField(max_length=150, null=True, blank=True, help_text='150 Character')
-    email = models.EmailField(null=True, blank=True)
-    call_center = models.CharField(max_length=11, null=True, blank=True)
-    phone_number = models.CharField(max_length=11, null=True, blank=True)
-    phone_number2 = models.CharField(max_length=11, null=True, blank=True)
-    telegram_id = models.CharField(max_length=50, null=True, blank=True, help_text='50 Character')
-    instagram_id = models.CharField(max_length=50, null=True, blank=True, help_text='50 Character')
-
-    def short_address(self):
-        return truncatewords(self.address, 20)
-    short_address.short_description = 'Address'
-
-    def __str__(self):
-        return truncatewords(self.address, 10)
-
-
-class CompanyLogo(models.Model):
-    company_name = models.CharField(max_length=30, help_text='30 Character')
-    image = models.ImageField(upload_to='company-logo', help_text='600 × 284 px')
-
-    def image_preview(self):
-        return mark_safe(f'<img src = "{self.image.url}" width = "100"/>')
-    image_preview.short_description = 'Logo'
-
-    def save(self, *args, **kwargs):
-        self.company_name = self.company_name.capitalize()
-        super(CompanyLogo, self).save(*args, **kwargs)
+class CompanyLogoModel(models.Model):
+    company_name = models.CharField(
+        max_length=24,
+        validators=[RegexValidator(
+            regex=r'^[a-zA-Z]+(?:\s[a-zA-Z]+)*$',
+            message=_('company name must contain only english letters'),
+            code='invalid_company_name',
+        )],
+        verbose_name=_('company name'),
+        help_text=_('24 characters')
+    )
+    image = ImageModelField(
+        upload_to='company_logos',
+        verbose_name=_('compony logo'),
+        help_text=_('logo resolution 600 × 284 px'),
+    )
 
     def __str__(self):
         return self.company_name
 
-
-class AboutUs(TimeStampMixin, models.Model):
-    title = models.CharField(max_length=60, help_text='60 Character')
-    description = CKEditor5Field()
-
     class Meta:
-        verbose_name_plural = 'About us'
+        verbose_name = _("compony logo")
+        verbose_name_plural = _("compony logos")
+        ordering = ['company_name']
 
-    def __str__(self):
-        return self.title
 
-
-class UploadFile(models.Model):
-    file = models.FileField(upload_to='uploaded-file', help_text='Only PDF, PNG and JPG')
-    size = models.FloatField(blank=True, help_text='in kilobytes')
-    absolute_url = models.URLField(blank=True)
+class FileUploadModel(models.Model):
+    file = FileModelField()
 
     def __str__(self):
         return self.file.name
 
-    def save(self, *args, **kwargs):
-        domain_name = settings.ALLOWED_HOSTS[0]
-        self.absolute_url = f'https://{domain_name}/public/media/uploaded-file/{self.file.name}'
-        self.size = self.file.size / 1000
-        super(UploadFile, self).save()
+    class Meta:
+        verbose_name = _("upload file")
+        verbose_name_plural = _("uploaded files")

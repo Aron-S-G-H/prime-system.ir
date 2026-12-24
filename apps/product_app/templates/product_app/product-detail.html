@@ -18,7 +18,7 @@
             <div class="content-box">
                 <nav aria-label="breadcrumb" class="my-lg-0 my-2">
                     <ol class="breadcrumb mb-0">
-                        <li class="breadcrumb-item"><a href="{% url 'main:Home_page' %}" class="font-14 text-muted">خانه</a></li>
+                        <li class="breadcrumb-item"><a href="{% url 'main:home' %}" class="font-14 text-muted">خانه</a></li>
                         <li class="breadcrumb-item"><a href="{% url 'product:products' %}" class="font-14 text-muted">فروشگاه</a></li>
                         <li class="breadcrumb-item">
                             <a href="{% url 'product:general-category' product.category.general_category.slug %}" class="font-14 text-muted">{{ product.category.general_category.title }}</a>
@@ -352,7 +352,7 @@
                                     <div class="comment-form py-20">
                                         <h6 class="font-16">نظرت در مورد این محصول چیه؟</h6>
                                         {% if not request.user.is_authenticated %}
-                                            <p class="font-14 main-color-two-color mt-2">برای ثبت نظر، لطفا ابتدا <a style="text-decoration: underline" href="{% url 'account:login' %}">وارد حساب کاربری</a> خود شوید !</p>
+                                            <p class="font-14 main-color-two-color mt-2">برای ثبت نظر، لطفا ابتدا <a style="text-decoration: underline" href="{% url 'auth:login' %}">وارد حساب کاربری</a> خود شوید !</p>
                                         {% else %}
                                             <p class="font-14 text-muted mt-2">برای ثبت نظر، از طریق دکمه ثبت نظر اقدام نمایید، نظر شما به ما در بهبود کیفیت مطالب کمک فراوان میکند.</p>
                                             <div class="row gy-4">

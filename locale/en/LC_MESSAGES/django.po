@@ -1,0 +1,854 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-19 02:21+0330\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: PrimeSystem/confs/unfold_conf.py:12
+msgid "پنل مدیریت"
+msgstr ""
+
+#: PrimeSystem/settings.py:107
+msgid "farsi"
+msgstr "Farsi"
+
+#: PrimeSystem/settings.py:108
+msgid "english"
+msgstr "English"
+
+#: apps/auth_app/admin.py:30
+msgid "Account"
+msgstr ""
+
+#: apps/auth_app/admin.py:40
+msgid "Personal information"
+msgstr ""
+
+#: apps/auth_app/admin.py:50 apps/auth_app/admin.py:97
+msgid "Permissions"
+msgstr ""
+
+#: apps/auth_app/admin.py:63
+msgid "Activity"
+msgstr ""
+
+#: apps/auth_app/admin.py:100
+msgid "User"
+msgstr ""
+
+#: apps/auth_app/admin.py:102
+msgid "Unnamed user"
+msgstr ""
+
+#: apps/auth_app/admin.py:106
+msgid "Status"
+msgstr ""
+
+#: apps/auth_app/admin.py:108
+msgid "Active"
+msgstr ""
+
+#: apps/auth_app/admin.py:108
+msgid "Inactive"
+msgstr ""
+
+#: apps/auth_app/admin.py:110
+msgid "Date joined"
+msgstr ""
+
+#: apps/auth_app/admin.py:114
+#, fuzzy
+#| msgid "site logo"
+msgid "Last login"
+msgstr "Site logo"
+
+#: apps/auth_app/apps.py:8
+msgid "accounts and authentication"
+msgstr ""
+
+#: apps/auth_app/forms.py:51
+msgid "verification code"
+msgstr ""
+
+#: apps/auth_app/managers.py:9
+#, fuzzy
+#| msgid "phone number"
+msgid "phone number required"
+msgstr "Phone number"
+
+#: apps/auth_app/managers.py:26
+msgid "password required"
+msgstr ""
+
+#: apps/auth_app/managers.py:30
+msgid "superusers must have is_staff=True"
+msgstr ""
+
+#: apps/auth_app/managers.py:32
+msgid "superusers must have is_superuser=True"
+msgstr ""
+
+#: apps/auth_app/models.py:17 apps/blog_app/models.py:137
+#: apps/cart_app/models.py:26
+msgid "user"
+msgstr ""
+
+#: apps/auth_app/models.py:18
+msgid "users"
+msgstr ""
+
+#: apps/auth_app/views.py:22
+msgid "The submitted data is invalid"
+msgstr ""
+
+#: apps/auth_app/views.py:23
+msgid "The code is incorrect."
+msgstr ""
+
+#: apps/auth_app/views.py:24
+msgid "The code has expired. Please request a new one."
+msgstr ""
+
+#: apps/auth_app/views.py:25
+msgid "Too many wrong attempts. Please request a new code."
+msgstr ""
+
+#: apps/auth_app/views.py:26
+msgid "You cannot resend the code anymore. Please start again."
+msgstr ""
+
+#: apps/auth_app/views.py:27
+msgid "Sending the SMS failed. Please try again shortly."
+msgstr ""
+
+#: apps/auth_app/views.py:28
+msgid "The service is temporarily unavailable. Please try again shortly."
+msgstr ""
+
+#: apps/auth_app/views.py:29
+msgid "This account cannot sign in with an SMS code."
+msgstr ""
+
+#: apps/auth_app/views.py:30 core/ratelimit/response.py:14
+msgid "Too many requests. Please try again later."
+msgstr ""
+
+#: apps/auth_app/views.py:87 apps/auth_app/views.py:128
+msgid ""
+"نشست تایید هویت شما منقضی شده است. لطفاً مجدداً شماره موبایل خود را وارد کنید."
+msgstr ""
+
+#: apps/auth_app/views.py:143
+msgid "کد تایید جدید ارسال شد."
+msgstr ""
+
+#: apps/blog_app/admin.py:35
+#, fuzzy
+#| msgid "site content"
+msgid "article content"
+msgstr "Site content"
+
+#: apps/blog_app/admin.py:47
+msgid "publication"
+msgstr ""
+
+#: apps/blog_app/admin.py:60
+msgid "SEO"
+msgstr ""
+
+#: apps/blog_app/admin.py:76
+msgid "article"
+msgstr ""
+
+#: apps/blog_app/admin.py:80
+msgid "publication status"
+msgstr ""
+
+#: apps/blog_app/admin.py:80 apps/blog_app/admin.py:82
+#: apps/blog_app/models.py:79
+msgid "published"
+msgstr ""
+
+#: apps/blog_app/admin.py:80
+msgid "draft"
+msgstr ""
+
+#: apps/blog_app/admin.py:82
+msgid "Draft"
+msgstr ""
+
+#: apps/blog_app/admin.py:84 apps/blog_app/admin.py:133
+#: core/fields/model_fields.py:103
+msgid "created at"
+msgstr ""
+
+#: apps/blog_app/admin.py:88
+msgid "publish selected articles"
+msgstr ""
+
+#: apps/blog_app/admin.py:91
+#, python-format
+msgid "%(count)s articles published."
+msgstr ""
+
+#: apps/blog_app/admin.py:93
+msgid "unpublish selected articles"
+msgstr ""
+
+#: apps/blog_app/admin.py:96
+#, python-format
+msgid "%(count)s articles unpublished."
+msgstr ""
+
+#: apps/blog_app/admin.py:117
+msgid "published articles"
+msgstr ""
+
+#: apps/blog_app/apps.py:8
+msgid "blog"
+msgstr ""
+
+#: apps/blog_app/forms.py:8 apps/blog_app/models.py:147
+msgid "rating"
+msgstr ""
+
+#: apps/blog_app/forms.py:22
+msgid "write your comment..."
+msgstr ""
+
+#: apps/blog_app/forms.py:34
+msgid "Comment text is required."
+msgstr ""
+
+#: apps/blog_app/models.py:14 apps/blog_app/models.py:70
+#, fuzzy
+#| msgid "english"
+msgid "english title"
+msgstr "English"
+
+#: apps/blog_app/models.py:18
+msgid "blog category"
+msgstr ""
+
+#: apps/blog_app/models.py:19
+msgid "blog categories"
+msgstr ""
+
+#: apps/blog_app/models.py:34
+#, fuzzy
+#| msgid "english"
+msgid "english name"
+msgstr "English"
+
+#: apps/blog_app/models.py:38
+msgid "blog tag"
+msgstr ""
+
+#: apps/blog_app/models.py:39
+msgid "blog tags"
+msgstr ""
+
+#: apps/blog_app/models.py:59
+msgid "author"
+msgstr ""
+
+#: apps/blog_app/models.py:63
+msgid "category"
+msgstr ""
+
+#: apps/blog_app/models.py:75
+msgid "tags"
+msgstr ""
+
+#: apps/blog_app/models.py:84 apps/blog_app/models.py:110
+#: apps/blog_app/models.py:133
+msgid "blog post"
+msgstr ""
+
+#: apps/blog_app/models.py:85
+msgid "blog posts"
+msgstr ""
+
+#: apps/blog_app/models.py:116
+msgid "image"
+msgstr ""
+
+#: apps/blog_app/models.py:117
+#, fuzzy
+#| msgid "banner resolution 820 × 328 px"
+msgid "image resolution 822 × 522 pixels"
+msgstr "Banner resolution 820 × 328 px"
+
+#: apps/blog_app/models.py:121
+msgid "blog cover image"
+msgstr ""
+
+#: apps/blog_app/models.py:122
+msgid "blog cover images"
+msgstr ""
+
+#: apps/blog_app/models.py:144
+msgid "comment"
+msgstr ""
+
+#: apps/blog_app/models.py:154
+msgid "blog comment"
+msgstr ""
+
+#: apps/blog_app/models.py:155
+msgid "blog comments"
+msgstr ""
+
+#: apps/blog_app/models.py:164
+msgid "Deleted user"
+msgstr ""
+
+#: apps/blog_app/templates/blog_app/blog-detail.html:64
+#: apps/blog_app/templates/blog_app/blog-detail.html:242
+#: apps/blog_app/templates/blog_app/blog.html:129
+msgid "unknown author"
+msgstr ""
+
+#: apps/blog_app/templates/blog_app/blog.html:56
+msgid "Search by article title"
+msgstr ""
+
+#: apps/blog_app/templates/blog_app/blog.html:164
+msgid "pagination"
+msgstr ""
+
+#: apps/blog_app/views.py:98
+msgid "you must be signed in to submit a comment"
+msgstr ""
+
+#: apps/blog_app/views.py:104
+msgid "Please check your comment."
+msgstr ""
+
+#: apps/blog_app/views.py:109
+msgid "Your comment has been submitted for review"
+msgstr ""
+
+#: apps/cart_app/admin.py:77
+msgid "Order information"
+msgstr ""
+
+#: apps/cart_app/admin.py:91
+msgid "Shipping information"
+msgstr ""
+
+#: apps/cart_app/admin.py:103
+msgid "Payment information"
+msgstr ""
+
+#: apps/cart_app/admin.py:114
+msgid "Dates"
+msgstr ""
+
+#: apps/cart_app/admin.py:124 apps/cart_app/models.py:78
+#: apps/cart_app/models.py:105
+msgid "Order"
+msgstr ""
+
+#: apps/cart_app/admin.py:133
+msgid "Total amount"
+msgstr ""
+
+#: apps/cart_app/admin.py:141 apps/cart_app/models.py:66
+msgid "Payment status"
+msgstr ""
+
+#: apps/cart_app/admin.py:154
+msgid "Created at"
+msgstr ""
+
+#: apps/cart_app/admin.py:172
+msgid "Export selected orders as CSV"
+msgstr ""
+
+#: apps/cart_app/cart_module.py:272
+msgid "Quantity must be at least one."
+msgstr ""
+
+#: apps/cart_app/cart_module.py:278
+msgid "This product is currently unavailable."
+msgstr ""
+
+#: apps/cart_app/cart_module.py:284
+msgid "The requested quantity exceeds available stock."
+msgstr ""
+
+#: apps/cart_app/cart_module.py:292
+msgid "Enter a valid quantity."
+msgstr ""
+
+#: apps/cart_app/cart_module.py:312 apps/cart_app/views.py:51
+msgid "Invalid cart data."
+msgstr ""
+
+#: apps/cart_app/cart_module.py:324
+msgid "Invalid product or quantity."
+msgstr ""
+
+#: apps/cart_app/cart_module.py:329
+msgid "The product is not in your cart."
+msgstr ""
+
+#: apps/cart_app/cart_module.py:342
+msgid "A product in your cart no longer exists."
+msgstr ""
+
+#: apps/cart_app/forms.py:10 apps/cart_app/forms.py:14
+#: apps/cart_app/models.py:33
+#, fuzzy
+#| msgid "file name"
+msgid "First name"
+msgstr "File name"
+
+#: apps/cart_app/forms.py:18 apps/cart_app/forms.py:22
+#: apps/cart_app/models.py:37
+msgid "Last name"
+msgstr ""
+
+#: apps/cart_app/forms.py:28 apps/cart_app/models.py:41
+#: apps/home_app/models.py:87
+msgid "email"
+msgstr "Email"
+
+#: apps/cart_app/forms.py:32
+msgid "آدرس ایمیل (اختیاری)"
+msgstr ""
+
+#: apps/cart_app/forms.py:40 apps/cart_app/forms.py:42
+#: apps/cart_app/models.py:47
+msgid "Province"
+msgstr ""
+
+#: apps/cart_app/forms.py:48 apps/cart_app/forms.py:54
+#: apps/cart_app/models.py:51
+msgid "Postal code"
+msgstr ""
+
+#: apps/cart_app/forms.py:62 apps/cart_app/models.py:56
+#, fuzzy
+#| msgid "address"
+msgid "Address"
+msgstr "Address"
+
+#: apps/cart_app/forms.py:74 apps/cart_app/models.py:59
+msgid "Order note"
+msgstr ""
+
+#: apps/cart_app/forms.py:90
+msgid "Enter a valid 10-digit postal code"
+msgstr ""
+
+#: apps/cart_app/models.py:12
+msgid "Pending payment"
+msgstr ""
+
+#: apps/cart_app/models.py:13
+msgid "Paid"
+msgstr ""
+
+#: apps/cart_app/models.py:14
+msgid "Payment failed"
+msgstr ""
+
+#: apps/cart_app/models.py:15
+msgid "Cancelled"
+msgstr ""
+
+#: apps/cart_app/models.py:16
+msgid "Expired"
+msgstr ""
+
+#: apps/cart_app/models.py:19
+msgid "Order reference"
+msgstr ""
+
+#: apps/cart_app/models.py:63
+msgid "Total amount (Toman)"
+msgstr ""
+
+#: apps/cart_app/models.py:72
+msgid "Confirmation SMS sent"
+msgstr ""
+
+#: apps/cart_app/models.py:79
+msgid "Orders"
+msgstr ""
+
+#: apps/cart_app/models.py:111
+msgid "Product"
+msgstr ""
+
+#: apps/cart_app/models.py:119
+msgid "Product ID at purchase"
+msgstr ""
+
+#: apps/cart_app/models.py:123
+msgid "Product name"
+msgstr ""
+
+#: apps/cart_app/models.py:128
+msgid "Product slug"
+msgstr ""
+
+#: apps/cart_app/models.py:134
+msgid "Product information snapshot"
+msgstr ""
+
+#: apps/cart_app/models.py:140
+msgid "Unit price (Toman)"
+msgstr ""
+
+#: apps/cart_app/models.py:144
+msgid "Quantity"
+msgstr ""
+
+#: apps/cart_app/models.py:148
+msgid "Line total (Toman)"
+msgstr ""
+
+#: apps/cart_app/models.py:152
+msgid "Order item"
+msgstr ""
+
+#: apps/cart_app/models.py:153
+msgid "Order items"
+msgstr ""
+
+#: apps/cart_app/services.py:27
+msgid "Your cart is empty."
+msgstr ""
+
+#: apps/cart_app/services.py:55
+msgid "One or more products in your cart no longer exist."
+msgstr ""
+
+#: apps/cart_app/services.py:67
+#, python-format
+msgid "%(product)s is currently unavailable."
+msgstr ""
+
+#: apps/cart_app/services.py:73
+#, python-format
+msgid "The available quantity for %(product)s has changed."
+msgstr ""
+
+#: apps/cart_app/services.py:112
+msgid "The order total is invalid."
+msgstr ""
+
+#: apps/cart_app/services.py:220
+msgid "This order is no longer awaiting payment."
+msgstr ""
+
+#: apps/cart_app/services.py:225
+msgid "The inventory reservation for this order is no longer valid."
+msgstr ""
+
+#: apps/cart_app/views.py:31
+msgid "Product added to cart."
+msgstr ""
+
+#: apps/cart_app/views.py:40
+msgid "Product removed from cart."
+msgstr ""
+
+#: apps/cart_app/views.py:57
+msgid "Cart updated successfully."
+msgstr ""
+
+#: apps/home_app/admin.py:18 apps/home_app/admin.py:31
+#: apps/home_app/admin.py:44 apps/home_app/admin.py:76
+msgid "image preview"
+msgstr "Image preview"
+
+#: apps/home_app/admin.py:88
+msgid "file name"
+msgstr "File name"
+
+#: apps/home_app/admin.py:94
+msgid "full url"
+msgstr "Full URL"
+
+#: apps/home_app/apps.py:8
+msgid "site content"
+msgstr "Site content"
+
+#: apps/home_app/models.py:10
+msgid "url"
+msgstr "URL"
+
+#: apps/home_app/models.py:11
+msgid "target page URL"
+msgstr "Target page URL address"
+
+#: apps/home_app/models.py:16
+msgid "visibility"
+msgstr "Visibility"
+
+#: apps/home_app/models.py:17
+msgid "is banner visible"
+msgstr "Is banner visible"
+
+#: apps/home_app/models.py:26
+msgid "desktop banner"
+msgstr "Desktop banner"
+
+#: apps/home_app/models.py:27
+msgid "desktop banner resolution 2048 × 427 px"
+msgstr "Desktop banner resolution 2048 × 427 px"
+
+#: apps/home_app/models.py:31
+msgid "phone banner"
+msgstr "Phone banner"
+
+#: apps/home_app/models.py:32
+msgid "phone banner resolution 1780 × 890 px"
+msgstr "Phone banner resolution 1780 × 890 px"
+
+#: apps/home_app/models.py:39
+msgid "slider banner"
+msgstr "Slider banner"
+
+#: apps/home_app/models.py:40
+msgid "slider banners"
+msgstr "Slider banners"
+
+#: apps/home_app/models.py:46 apps/home_app/models.py:54
+msgid "square banner"
+msgstr "Square banner"
+
+#: apps/home_app/models.py:47
+msgid "banner resolution 1080 × 1080 px"
+msgstr "Banner resolution 1080 × 1080 px"
+
+#: apps/home_app/models.py:55
+msgid "square banners"
+msgstr "Square banners"
+
+#: apps/home_app/models.py:61 apps/home_app/models.py:69
+msgid "rectangle banner"
+msgstr "Rectangle banner"
+
+#: apps/home_app/models.py:62
+msgid "banner resolution 820 × 328 px"
+msgstr "Banner resolution 820 × 328 px"
+
+#: apps/home_app/models.py:70
+msgid "rectangle banners"
+msgstr "Rectangle banners"
+
+#: apps/home_app/models.py:76
+msgid "site logo"
+msgstr "Site logo"
+
+#: apps/home_app/models.py:77
+msgid "logo resolution 1000 × 300 px"
+msgstr "Logo resolution 1000 × 300 px"
+
+#: apps/home_app/models.py:82
+msgid "address"
+msgstr "Address"
+
+#: apps/home_app/models.py:83
+#, fuzzy
+#| msgid "150 Characters"
+msgid "150 characters"
+msgstr "Maximum 150 characters"
+
+#: apps/home_app/models.py:94
+#, fuzzy
+#| msgid "Call center number must be exactly 8 digits"
+msgid "call center number must be exactly 8 digits"
+msgstr "Call center number must be exactly 8 digits"
+
+#: apps/home_app/models.py:97
+msgid "call center"
+msgstr "Call center"
+
+#: apps/home_app/models.py:98
+msgid "8 digits"
+msgstr "Exactly 8 digits"
+
+#: apps/home_app/models.py:103
+msgid "second phone number"
+msgstr "Second phone number"
+
+#: apps/home_app/models.py:107
+msgid "whatsapp number"
+msgstr "WhatsApp number"
+
+#: apps/home_app/models.py:112
+msgid "instagram id"
+msgstr "Instagram ID"
+
+#: apps/home_app/models.py:113 apps/home_app/models.py:145
+msgid "24 characters"
+msgstr "Maximum 24 characters"
+
+#: apps/home_app/models.py:117
+msgid "about us title"
+msgstr "About us title"
+
+#: apps/home_app/models.py:118
+msgid "48 characters"
+msgstr "Maximum 48 characters"
+
+#: apps/home_app/models.py:132
+msgid "site setting"
+msgstr "Site setting"
+
+#: apps/home_app/models.py:133
+msgid "site settings"
+msgstr "Site settings"
+
+#: apps/home_app/models.py:141
+#, fuzzy
+#| msgid "Company name must contain only English letters"
+msgid "company name must contain only english letters"
+msgstr "Company name must contain only english letters"
+
+#: apps/home_app/models.py:144
+msgid "company name"
+msgstr "Company name"
+
+#: apps/home_app/models.py:149 apps/home_app/models.py:157
+msgid "compony logo"
+msgstr "Compony logo"
+
+#: apps/home_app/models.py:150
+msgid "logo resolution 600 × 284 px"
+msgstr "Logo resolution 600 × 284 px"
+
+#: apps/home_app/models.py:158
+msgid "compony logos"
+msgstr "Compony logos"
+
+#: apps/home_app/models.py:169
+msgid "upload file"
+msgstr "Upload file"
+
+#: apps/home_app/models.py:170
+#, fuzzy
+#| msgid "uploaded filesz"
+msgid "uploaded files"
+msgstr "Uploade files"
+
+#: core/fields/form_fields.py:19 core/fields/form_fields.py:38
+#: core/fields/model_fields.py:13
+msgid "phone number"
+msgstr "Phone number"
+
+#: core/fields/form_fields.py:23
+msgid "لطفاً شماره موبایل را وارد کنید"
+msgstr ""
+
+#: core/fields/form_fields.py:24
+msgid "شماره موبایل نباید بیشتر از ۱۱ رقم باشد"
+msgstr ""
+
+#: core/fields/form_fields.py:61
+msgid "وارد کردن این فیلد الزامی است."
+msgstr ""
+
+#: core/fields/form_fields.py:62
+msgid "حداقل ۲ کاراکتر وارد کنید."
+msgstr ""
+
+#: core/fields/form_fields.py:63
+msgid "حداکثر ۶۴ کاراکتر مجاز است."
+msgstr ""
+
+#: core/fields/model_fields.py:14
+msgid "11 digits"
+msgstr "Exactly 11 digits"
+
+#: core/fields/model_fields.py:30
+msgid "title"
+msgstr ""
+
+#: core/fields/model_fields.py:33
+#, python-format
+msgid "%(max_length)s character"
+msgstr ""
+
+#: core/fields/model_fields.py:40
+msgid "slug"
+msgstr ""
+
+#: core/fields/model_fields.py:76
+msgid "file"
+msgstr "File"
+
+#: core/fields/model_fields.py:77
+msgid "allowed extensions are png, jpg, jpeg, pdf, svg"
+msgstr "Allowed extensions are png, jpg, jpeg, pdf, svg"
+
+#: core/fields/model_fields.py:95
+#, fuzzy
+#| msgid "site content"
+msgid "content"
+msgstr "Site content"
+
+#: core/mixins.py:10
+msgid "meta title"
+msgstr ""
+
+#: core/mixins.py:16
+msgid "meta description"
+msgstr ""
+
+#: core/mixins.py:66
+msgid "updated at"
+msgstr ""
+
+#: core/validators.py:18
+#, fuzzy, python-format
+#| msgid "File size must not exceed %(max_size)s MB"
+msgid "file size must not exceed %(max_size)s MB"
+msgstr "File size must not exceed %(max_size)s MB"
+
+#: core/validators.py:34
+msgid "Enter a valid 11-digit phone number starting with 09"
+msgstr ""
+
+#: core/validators.py:53
+#, python-format
+msgid "Enter a valid %(length)s-digit verification code."
+msgstr ""
+
+#: core/validators.py:72
+msgid ""
+"فقط حروف فارسی یا انگلیسی مجاز است. وارد کردن عدد و کاراکتر خاص مجاز نیست"
+msgstr ""
+
+#, fuzzy
+#~| msgid "Phone number must be exactly 11 digits"
+#~ msgid "phone number must be exactly 11 digits"
+#~ msgstr "Phone number must be exactly 11 digits"
+
+#~ msgid "Phone number must be exactly 11 digits"
+#~ msgstr "Phone number must be exactly 11 digits"
+
+#, fuzzy
+#~| msgid "WhatsApp number must be exactly 11 digits"
+#~ msgid "whatsapp number must be exactly 11 digits"
+#~ msgstr "WhatsApp number must be exactly 11 digits"

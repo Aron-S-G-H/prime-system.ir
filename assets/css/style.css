@@ -2621,7 +2621,7 @@ ul.show {
     box-shadow: var(--shadow-md);
     font-family: 'bootstrap-icons';
     position: absolute;
-    top: -15%;
+    top: -30%;
     left: 50%;
     font-size: 70px;
     transform: translateX(-50%);

@@ -4,6 +4,6 @@ db.sqlite3
 *__pycache__*
 media
 staticfiles
-*.txt
+robots.txt
 PrimeSystem/settings.ini
 assets/image

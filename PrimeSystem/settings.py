@@ -2,6 +2,8 @@ import logging
 from pathlib import Path
 import os
 from decouple import config
+from django.utils.translation import gettext_lazy as _
+from .confs import PROSE_EDITOR_FULL, UNFOLD, LOGGING
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -12,7 +14,10 @@ DEBUG = True
 ALLOWED_HOSTS = []
 
 INSTALLED_APPS = [
-    'jazzmin',
+    'unfold',
+    'unfold.contrib.filters',
+    'unfold.contrib.forms',
+    'unfold.contrib.inlines',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -26,26 +31,26 @@ INSTALLED_APPS = [
     'django_cleanup.apps.CleanupConfig',
     'rest_framework',
     'jalali_date',
-    'django_ckeditor_5',
+    'django_prose_editor',
     'hitcount',
     'colorfield',
     'django_json_widget',
     'django_render_partial',
-    'nplusone.ext.django',
     # My app
-    'apps.account_app.apps.AccountAppConfig',
+    'apps.auth_app.apps.AccountAppConfig',
     'apps.blog_app.apps.BlogAppConfig',
     'apps.home_app.apps.HomeAppConfig',
     'apps.product_app.apps.ProductAppConfig',
-    'apps.contact_app.apps.ContactAppConfig',
+    'apps.contact_message_app.apps.ContactAppConfig',
     'apps.cart_app.apps.CartAppConfig',
     'apps.paymentGateway_app.apps.PaymentgatewayAppConfig',
 ]
 
 MIDDLEWARE = [
-    'nplusone.ext.django.NPlusOneMiddleware',
     'django.middleware.security.SecurityMiddleware',
+    'core.middlewares.GlobalRateLimitMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    'django.middleware.locale.LocaleMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
@@ -66,7 +71,8 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
-                'context_processors.context_processors.base_context',
+                'core.context_processors.base_context',
+                'django.template.context_processors.i18n'
             ],
         },
     },
@@ -96,10 +102,16 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-LANGUAGE_CODE = 'en-us'
-TIME_ZONE = 'Asia/Tehran'
+LANGUAGE_CODE = 'fa'
+LANGUAGES = [
+    ('fa', _('farsi')),
+    ('en', _('english')),
+]
+LOCALE_PATHS = [BASE_DIR / 'locale']
 USE_I18N = True
+USE_L10N = True
 USE_TZ = True
+TIME_ZONE = 'Asia/Tehran'
 SITE_ID = 1
 
 STATIC_URL = 'static/'
@@ -110,63 +122,28 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-AUTH_USER_MODEL = 'account_app.CustomUser'
+AUTH_USER_MODEL = 'auth_app.CustomUserModel'
+LOGIN_URL =  'auth:login'
 
 CACHES = {
     "default": {
         "BACKEND": "django_redis.cache.RedisCache",
         "LOCATION": "redis://localhost:6379/1",
-        "OPTIONS": {
-            "CLIENT_CLASS": "django_redis.client.DefaultClient",
-        }
-    }
+        "OPTIONS": {"CLIENT_CLASS": "django_redis.client.DefaultClient"},
+    },
+    # Counters and OTP challenges live in their own logical DB so that
+    # cache.clear() on "default" can never wipe security state.
+    "security": {
+        "BACKEND": "django_redis.cache.RedisCache",
+        "LOCATION": config("REDIS_SECURITY_URL", default="redis://localhost:6379/2"),
+        "OPTIONS": {"CLIENT_CLASS": "django_redis.client.DefaultClient"},
+    },
 }
 
 CELERY_TIMEZONE = "Asia/Tehran"
 CELERY_ENABLE_UTC = True
 CELERY_BROKER_URL = 'redis://localhost:6379'
 CELERY_RESULT_BACKEND = 'redis://localhost:6379'
-
-NPLUSONE_LOGGER = logging.getLogger('root')
-NPLUSONE_LOG_LEVEL = logging.WARN
-
-LOGGING = {
-    "version": 1,
-    "disable_existing_loggers": True,
-    "formatters": {
-        "verbose": {
-            "format": "{levelname} {asctime} {module} {message}",
-            "style": "{",
-        },
-    },
-    "handlers": {
-        "console": {
-            "class": "logging.StreamHandler",
-            "formatter": "verbose",  # Optional: Adds a format for better readability
-        },
-    },
-    "root": {
-        "handlers": ["console"],
-        "level": "INFO",
-    },
-    "loggers": {
-        "django": {  # Captures Django's internal logs (e.g., server errors)
-            "handlers": ["console"],
-            "level": "ERROR",
-            "propagate": False,  # Prevent propagation to other loggers
-        },
-        "django.request": {  # Specifically for HTTP request-related errors (e.g., 500 errors)
-            "handlers": ["console"],
-            "level": "ERROR",
-            "propagate": False,
-        },
-        "django.server": {  # For errors from the development server
-            "handlers": ["console"],
-            "level": "ERROR",
-            "propagate": False,
-        },
-    },
-}
 
 RSI_PUBLIC_KEY = os.path.join(BASE_DIR, '0060546281.txt')
 
@@ -180,14 +157,31 @@ SESSION_COOKIE_SAMESITE = None
 SESSION_COOKIE_AGE = 345600  # 4 days
 SESSION_EXPIRE_AT_BROWSER_CLOSE = False
 
+MAX_IMAGE_UPLOAD_SIZE_MB = 5
+MAX_FILE_UPLOAD_SIZE_MB = 10
+
+OTP_TTL = 180
+OTP_LENGTH = 5
+OTP_MAX_ATTEMPTS = 5
+OTP_MAX_RESEND = 3
+OTP_RESEND_COOLDOWN = 120
+OTP_SEND_IP = "30/h"
+OTP_SEND_PHONE_HOUR = "5/h"
+OTP_SEND_PHONE_DAY = "10/d"
+OTP_SEND_GLOBAL = "1000/h"
+OTP_VERIFY_IP = "60/10m"
+
+GLOBAL_RATE_LIMIT = {
+    "ENABLED": True,
+    "RATE": "60/m",
+    "EXEMPT_PATH_PREFIXES": ("/static/", "/media/"),
+}
+RATE_LIMIT_CACHE_ALIAS = "security"
+REDIS_KEY_PREFIX = "prime"
+ACCOUNT_OTP_ALLOW_STAFF = False   # staff/superusers must use the password login at /admin/
+
 # SMS SETTINGS
-from .custom_settings.kavenegar_settings import *
-
-# JAZZMIN ADMIN PANEL SETTING
-from .custom_settings.jazzmin_settings import *
-
-# CKEDITOR SETTINGS
-from .custom_settings.ckeditor_settings import *
+from .confs.kavenegar_settings import *
 
 # EMAIL SETTINGS
-from .custom_settings.email_settings import *
+from .confs.email_settings import *

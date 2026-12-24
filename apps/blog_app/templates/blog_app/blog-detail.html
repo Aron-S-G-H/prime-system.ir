@@ -1,13 +1,10 @@
 {% extends 'templates/base.html' %}
-{% load static %}
-{% load jalali_tags %}
+{% load static jalali_tags %}
 
 {% block header %}
-    <meta name="description" content="{{ blog.meta_description }}"/>
-    <meta name="robots" content="index, follow" />
-    <meta name="canonical" content="https://prime-system.ir/blogs/detail/{{ blog.slug }}" />
-    <meta name="keywords" content="{{ blog.meta_keyword }}"/>
-    <title>{{ blog.title }}</title>
+    <meta name="description" content="{{ blog.meta_description }}">
+    <meta name="robots" content="index, follow">
+    <title>{{ blog.meta_title }}</title>
 {% endblock %}
 
 {% block main %}
@@ -16,8 +13,8 @@
         <div class="container-fluid">
             <nav aria-label="breadcrumb" class="my-lg-0 my-2">
                 <ol class="breadcrumb mb-0">
-                    <li class="breadcrumb-item"><a href="{% url 'main:Home_page' %}" class="font-14 text-muted">خانه</a></li>
-                    <li class="breadcrumb-item"><a href="{% url 'blog:list' %}" class="font-14 text-muted">وبلاگ</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'main:home' %}" class="font-14 text-muted">صفحه اصلی</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'blog:list' %}" class="font-14 text-muted">وبلاگ و مقالات</a></li>
                     <li class="breadcrumb-item active main-color-one-color font-14" aria-current="page">{{ blog.title }}</li>
                 </ol>
             </nav>
@@ -38,7 +35,9 @@
                             </div>
                             <div class="col-lg-5">
                                 <div class="shadow-box">
-                                    <img src="{{ blog.poster.poster.url }}" alt="{{ blog.slug }}" class="img-fluid rounded-3">
+                                    {% if blog.cover_image and blog.cover_image.image %}
+                                        <img src="{{ blog.cover_image.image.url }}" alt="{{ blog.title }}" class="img-fluid rounded-3" fetchpriority="high">
+                                    {% endif %}
                                 </div>
                             </div>
                             <div class="col-lg-7">
@@ -48,7 +47,7 @@
                                             <div class="item">
                                                 <div class="title d-grid gap-2">
                                                     <h6 class="font-12 text-muted fw-normal">دسته بندی</h6>
-                                                    <h6 class="font-16">{{ blog.category.name }}</h6>
+                                                    <h6 class="font-16">{{ blog.category.title }}</h6>
                                                 </div>
                                             </div>
                                         </li>
@@ -62,7 +61,7 @@
                                                     </div>
                                                     <div class="title d-grid gap-2">
                                                         <h6 class="font-12 text-muted fw-normal">نویسنده</h6>
-                                                        <h6 class="font-16">{{ blog.author }}</h6>
+                                                        <h6 class="font-16">{{ blog.author|default:_("unknown author") }}</h6>
                                                     </div>
                                                 </div>
                                             </div>
@@ -73,7 +72,13 @@
                                                     <div class="d-flex justify-content-center">
                                                         <h6 class="font-12 text-muted badge rounded-pill bg-light fw-normal py-2">متوسط امتیاز ها</h6>
                                                     </div>
-                                                    <h6 class="font-16 text-center">{{ blog.average_rating }}</h6>
+                                                    <h6 class="font-16 text-center">
+                                                        {% if blog.rating_average %}
+                                                            {{ blog.rating_average|floatformat:1 }}
+                                                        {% else %}
+                                                            0.0
+                                                        {% endif %}
+                                                    </h6>
                                                 </div>
                                             </div>
                                         </li>
@@ -83,35 +88,34 @@
                                                     <div class="d-flex justify-content-center">
                                                         <h6 class="font-12 text-muted badge rounded-pill bg-light fw-normal py-2">دیدگاه ها</h6>
                                                     </div>
-                                                    <h6 class="font-16 text-center">{{ blog.comments.count }} دیدگاه</h6>
+                                                    <h6 class="font-16 text-center">{{ blog.comment_count }} دیدگاه</h6>
                                                 </div>
                                             </div>
                                         </li>
                                     </ul>
                                 </div>
-                                <div class="blog-desc-short font-14 bg-light p-4 shadow-box text-justify rounded-4 my-3">
-                                    <p>{{ blog.introduction }}</p>
-                                </div>
                             </div>
                         </div>
                         <div class="blog-desc">
-                            {{ blog.description|safe }}
+                            {{ blog.content|safe }}
                         </div>
-                        <div class="blog-desc-tag my-3">
-                            <h3 class="font-16 mb-2"><i class="bi bi-tag me-1"></i>برجسب ها</h3>
-                            <div class="d-flex align-items-center flex-wrap">
-                                {% for tag in blog.tags.all %}
-                                    <div class="blog-tag">
-                                        <a href="{% url 'blog:list' %}?tag={{ tag.slug }}">{{ tag.name }}</a>
-                                    </div>
-                                {% endfor %}
+                        {% if blog.tags.all %}
+                            <div class="blog-desc-tag my-3">
+                                <h3 class="font-16 mb-2"><i class="bi bi-tag me-1"></i>برجسب ها</h3>
+                                <div class="d-flex align-items-center flex-wrap">
+                                    {% for tag in blog.tags.all %}
+                                        <div class="blog-tag">
+                                            <a href="{% url 'blog:list' %}?tag={{ tag.slug }}">{{ tag.name }}</a>
+                                        </div>
+                                    {% endfor %}
+                                </div>
                             </div>
-                        </div>
+                        {% endif %}
                         <div class="blog-desc-tag my-3">
                             <h3 class="font-16 mb-2"><i class="bi bi-folder me-1"></i>دسته بندی</h3>
                             <div class="d-flex align-items-center flex-wrap">
                                 <div class="blog-tag">
-                                    <a href="{% url 'blog:list' %}?category={{ blog.category.slug }}">{{ blog.category.name }}</a>
+                                    <a href="{% url 'blog:list' %}?category={{ blog.category.slug }}">{{ blog.category.title }}</a>
                                 </div>
                             </div>
                         </div>
@@ -138,9 +142,7 @@
                         </div>
                         <div class="item">
                             <i class="bi bi-box-arrow-in-left"></i>
-                            <a href="{% url 'blog:list' %}">
-                                <h5 class="title">مشاهده همه</h5>
-                            </a>
+                            <a href="{% url 'blog:list' %}"><h5 class="title">مشاهده همه</h5></a>
                         </div>
                     </div>
                     <div class="swiper py-5" id="swiper-box-two">
@@ -149,7 +151,10 @@
                                 <div class="swiper-slide">
                                     <a href="{% url 'blog:detail' blog.slug %}" title="{{ blog.english_title }}">
                                         <div class="image-blog text-center">
-                                            <img src="{{ blog.poster.poster.url }}" class="img-fluid" alt="{{ blog.slug }}" loading="lazy">
+                                            {% if blog.cover_image and blog.cover_image.image %}
+                                                <img src="{{ blog.cover_image.image.url }}"
+                                                class="img-fluid rounded-3" loading="lazy" alt="{{ blog.title }}">
+                                            {% endif %}
                                             <div class="blog-desc position-absolute bottom-0">
                                                 <h6 class="font-14">{{ blog.title }}</h6>
                                                 <div class="d-flex justify-content-between align-items-center my-2">
@@ -161,7 +166,13 @@
                                                     </div>
                                                     <div class="date d-flex align-items-center">
                                                         <div class="icon me-1"><i class="bi bi-calendar-event"></i></div>
-                                                        <span class="font-12">{{ blog.created_at|to_jalali:'%Y/%m/%d' }}</span>
+                                                        <span class="font-12">
+                                                            {% if LANGUAGE_CODE == "fa" %}
+                                                                {{ blog.created_at|to_jalali:"%Y/%m/%d" }}
+                                                            {% else %}
+                                                                {{ blog.created_at|date:"M j, Y" }}
+                                                            {% endif %}
+                                                        </span>
                                                     </div>
                                                 </div>
                                             </div>
@@ -185,12 +196,11 @@
     <div class="content">
         <div class="container-fluid">
             <div class="content-box">
-                <div class="comment-form py-20">
-                    <h6 class="font-16">نظرت در مورد این مطلب چیه؟</h6>
+                <div class="comment-form">
                     {% if not request.user.is_authenticated %}
-                        <p class="font-14 main-color-two-color mt-2">برای ثبت نظر، لطفا ابتدا <a style="text-decoration: underline" href="{% url 'account:login' %}">وارد حساب کاربری</a> خود شوید !</p>
+                        <p class="font-14 mt-2 text-center bg-danger rounded-2 text-white">برای ثبت نظر، لطفا ابتدا <a class="text-white" style="text-decoration: underline" href="{% url 'auth:login' %}">وارد حساب کاربری</a> خود شوید !</p>
                     {% else %}
-                        <p class="font-14 text-muted mt-2">برای ثبت نظر، از طریق دکمه ثبت نظر اقدام نمایید، نظر شما به ما در بهبود کیفیت مطالب کمک فراوان میکند.</p>
+                        <h6 class="font-16"></h6>
                         <div class="row justify-content-center">
                             <div class="col-md-8">
                                 <div class="row">
@@ -198,23 +208,17 @@
                                         <div class="form-group">
                                             <label for="commentRating" class="my-3">امتیاز شما</label>
                                             <fieldset class="rating">
-                                                <input type="radio" id="star5" name="rating" value="5" required />
-                                                <label for="star5">5 stars</label>
-                                                <input type="radio" id="star4" name="rating" value="4" required />
-                                                <label for="star4">4 stars</label>
-                                                <input type="radio" id="star3" name="rating" value="3" required />
-                                                <label for="star3">3 stars</label>
-                                                <input type="radio" id="star2" name="rating" value="2" required />
-                                                <label for="star2">2 stars</label>
-                                                <input type="radio" id="star1" name="rating" value="1" required />
-                                                <label for="star1">1 star</label>
+                                                {% for range in rating_range %}
+                                                    <input type="radio" id="star{{ range.real }}" name="rating" value="{{ range.real }}" required />
+                                                    <label for="star{{ range.real }}">{{ range.real }} stars</label>
+                                                {% endfor %}
                                             </fieldset>
                                         </div>
                                     </div>
                                     <div class="col-12">
                                         <div class="form-floating">
-                                            <textarea class="form-control" id="floatingTextarea2" style="height: 150px"></textarea>
-                                            <label for="floatingTextarea2">متن نظر!</label>
+                                            <textarea name="text" class="form-control" id="floatingTextarea2" required></textarea>
+                                            <label for="floatingTextarea2">نظرت در مورد این مطلب چیه؟</label>
                                         </div>
                                     </div>
                                     <div class="col-12">
@@ -225,48 +229,48 @@
                         </div>
                     {% endif %}
                 </div>
-                {% if blog.comments.all %}
-                    {% for comment in blog.comments.all %}
-                        <div class="comment bg-light shadow-inner mb-4">
-                            <div class="title">
-                                <div class="row align-items-center">
-                                    <div class="col-sm-10">
-                                        <div class="d-flex align-items-center">
-                                            <div class="avatar p-2 bg-white shadow-box rounded-circle">
-                                                <img src="{% static 'image/user-profile.png' %}" alt="user-profile" class="img-fluid rounded-circle">
-                                            </div>
-                                            <div class="d-flex flex-wrap align-items-center ms-2">
-                                                <h6 class="text-muted font-14">{{ comment.user }}</h6>
-                                                <h6 class="text-muted font-14 ms-2">{{ comment.created_at|to_jalali:"%Y/%m/%d" }}</h6>
-                                            </div>
+                {% for comment in blog.root_comments %}
+                    <div class="comment bg-light shadow-inner mb-4">
+                        <div class="title">
+                            <div class="row align-items-center">
+                                <div class="col-sm-10">
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar p-2 bg-white shadow-box rounded-circle">
+                                            <img src="{% static 'image/user-profile.png' %}" alt="user-profile" class="img-fluid rounded-circle">
                                         </div>
-                                    </div>
-                                    <div class="col-sm-2">
-                                        <div class="d-flex star justify-content-end">
-                                            {% for i in range %}
-                                                {% if i <= comment.rating %}
-                                                    <i class="bi bi-star-fill"></i>
-                                                {% else %}
-                                                    <i class="bi bi-star"></i>
-                                                {% endif %}
-                                            {% endfor %}
+                                        <div class="d-flex flex-wrap align-items-center ms-2">
+                                            <h6 class="text-muted font-14">{{ comment.user|default:_("unknown author") }}</h6>
+                                            <h6 class="text-muted font-14 ms-2">{{ comment.created_at|to_jalali:"%H:%M - %Y/%m/%d" }}</h6>
                                         </div>
                                     </div>
                                 </div>
-                            </div>
-                            <div class="desc py-3">
-                                <p class="font-14 text-muted">{{ comment.text }}</p>
+                                <div class="col-sm-2">
+                                    <div class="d-flex star justify-content-end">
+                                        {% for i in rating_range %}
+                                            {% if i <= comment.rating %}
+                                                <i class="bi bi-star-fill"></i>
+                                            {% else %}
+                                                <i class="bi bi-star"></i>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                    {% endfor %}
-                {% endif %}
+                        <div class="desc py-3">
+                            <p class="font-14 text-muted">{{ comment.comment }}</p>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <span class="font-14">برای این مقاله هنوز کامنتی ثبت نشده !</span>
+                {% endfor %}
             </div>
         </div>
     </div>
  <!-- end FORM -->
     {% if request.user.is_authenticated %}
         <script>
-            let ratingValue = 5;
+            let ratingValue = 0;
             const textArea = document.querySelector('textarea');
             const submitComment = document.getElementById('submit-comment');
             document.querySelectorAll('input[name="rating"]').forEach((radio) => {
@@ -282,52 +286,57 @@
                 }
             }
             submitComment.addEventListener('click', () => {
-                if (textArea.value && ratingValue > 0) {
-                    toggleFormState(true);
-                    $.ajax({
-                        url: '{% url "blog:detail" blog.slug %}',
-                        type: 'POST',
-                        data: {
-                            'text': textArea.value,
-                            'rating': ratingValue,
-                        },
-                        beforeSend: function (xhr) {
-                            xhr.setRequestHeader('X-CSRFToken', '{{ csrf_token }}');
-                        },
-                        success: function (response) {
-                            if (response.status === 400) {
-                                Swal.fire({
-                                    icon: 'error',
-                                    text: response.error_message,
-                                    confirmButtonColor: '#3085d6',
-                                });
-                            }
-                            else if (response.status === 200) {
-                                Swal.fire({
-                                    position: 'top-start',
-                                    icon: 'success',
-                                    title: 'نظر شما با موفقیت ثبت شد',
-                                    showConfirmButton: false,
-                                    timer: 1500
-                                }).then(() => {
-                                    window.location.reload()
-                                })
-                            }
-                        },
-                        error: function (err) {
-                            Swal.fire({
-                                icon: 'error',
-                                title: err.code,
-                                text: 'خطایی رخ داده است! وضعیت اینترنت خود را بررسی کنید و دوباره امتحان کنید. در صورت برطرف نشدن مشکل با پشتیبانی تماس بگیرید.',
-                                confirmButtonColor: '#3085d6',
-                            })
-                            console.log(err)
-                        }
-                    });
-                    toggleFormState(false);
-                } else {
+                const commentText = textArea.value.trim();
+                if (!commentText) {
                     textArea.focus();
+                    return;
                 }
+                toggleFormState(true);
+                $.ajax({
+                    url: '{% url "blog:detail" blog.slug %}',
+                    type: 'POST',
+                    data: {
+                        'comment': textArea.value.trim(),
+                        'rating': ratingValue,
+                    },
+                    beforeSend: function (xhr) {
+                        xhr.setRequestHeader('X-CSRFToken', '{{ csrf_token }}');
+                    },
+                    success: function (response, textStatus, xhr) {
+                        if (xhr.status === 201 || xhr.status === 200) {
+                            Swal.fire({
+                                position: 'top-start',
+                                icon: 'success',
+                                title: response.message,
+                                showConfirmButton: false,
+                                timer: 1500
+                            }).then(() => {
+                                window.location.reload();
+                            });
+                        }
+                    },
+                    error: function (xhr) {
+                    const response = xhr.responseJSON;
+                    if (xhr.status === 400 || xhr.status === 401) {
+                        Swal.fire({
+                            icon: 'error',
+                            text: response?.message || 'لطفاً اطلاعات واردشده را بررسی کنید.',
+                            confirmButtonColor: '#3085d6',
+                        });
+                    } else {
+                        Swal.fire({
+                            icon: 'error',
+                            title: xhr.status,
+                            text: 'خطایی رخ داده است! وضعیت اینترنت خود را بررسی کنید و دوباره امتحان کنید.',
+                            confirmButtonColor: '#3085d6',
+                        });
+                    }
+                    console.log(xhr);
+                },
+                complete: function () {
+                    toggleFormState(false);
+                }
+                });
             })
         </script>
     {% endif %}

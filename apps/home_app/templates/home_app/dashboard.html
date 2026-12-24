@@ -4,8 +4,6 @@
 {% block header %}
     <meta name="description" content="فروشگاه تجهیزات الکترونیکی پرایم سیستم، فروش انواع تجهیرات الکترونیک اعم از کیس و کیبورد و مانیتور نو و استوک و دست دوم"/>
     <meta name="robots" content="index, follow" />
-    <meta name="canonical" content="https://prime-system.ir/dashboard" />
-    <meta name="keywords" content="پرایم سیستم, prime system, فروشگاه آنلاین پرایم سیستم, خرید تجهیزات الکترونیک,استوک و نو, فروش لپ‌تاپ, فروش قطعات کامپیوتر, پیکربندی شبکه,اسمبل سیستم"/>
     <title>پنل کاربری</title>
 {% endblock %}
 
@@ -15,7 +13,7 @@
         <div class="container-fluid">
             <nav aria-label="breadcrumb" class="my-lg-0 my-2">
                 <ol class="breadcrumb mb-0">
-                    <li class="breadcrumb-item"><a href="{% url 'main:Home_page' %}" class="font-14 text-muted">خانه</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'main:home' %}" class="font-14 text-muted">خانه</a></li>
                     <li class="breadcrumb-item active main-color-one-color font-14" aria-current="page">پنل کاربری</li>
                 </ol>
             </nav>
@@ -42,8 +40,13 @@
                         <div class="profile-box">
                             <nav class="navbar profile-box-nav">
                                 <ul class="navbar-nav flex-column">
-                                    <li class="nav-item"><a href="{% url 'account:logout' %}" class="nav-link mct-hover">
-                                        <i class="bi bi-emoji-frown"></i>خروج از حساب کاربری</a>
+                                    <li class="nav-item">
+                                        <form action="{% url 'auth:logout' %}" method="post" class="m-0">
+                                            {% csrf_token %}
+                                            <button type="submit" class="nav-link mct-hover border-0 bg-transparent text-start">
+                                                <i class="bi bi-emoji-frown"></i> خروج از حساب کاربری
+                                            </button>
+                                        </form>
                                     </li>
                                 </ul>
                             </nav>

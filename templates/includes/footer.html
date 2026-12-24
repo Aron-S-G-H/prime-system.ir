@@ -10,7 +10,7 @@
                         <path d="M8 8a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm0 1a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"></path>
                     </svg>
                 </span>
-                <span class="ms-3 font-14 text-muted">{{ information.address }}</span>
+                <span class="ms-3 font-14 text-muted">{{ site_settings.address }}</span>
             </div>
             <div class="d-flex align-items-center justify-content-between flex-wrap">
                 <div class="d-flex my-2">
@@ -21,7 +21,7 @@
                             <path d="M8 14a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"></path>
                         </svg>
                     </span>
-                    <a href="tel:{{ information.phone_number }}" class="ms-3 font-16 main-color-one-color text-muted fw-bold">{{ information.phone_number }}</a>
+                    <a href="tel:{{ site_settings.phone_number }}" class="ms-3 font-16 main-color-one-color text-muted fw-bold">{{ site_settings.phone_number }}</a>
                 </div>
                 <div class="d-flex my-2">
                     <span class="main-color-one-color">
@@ -30,11 +30,11 @@
                             <path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V4Zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1H2Zm13 2.383-4.708 2.825L15 11.105V5.383Zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741ZM1 11.105l4.708-2.897L1 5.383v5.722Z"></path>
                         </svg>
                     </span>
-                    <a href="mailto:{{ information.email }}" class="ms-3 font-14 text-muted">{{ information.email }}</a>
+                    <a href="mailto:{{ site_settings.email }}" class="ms-3 font-14 text-muted">{{ site_settings.email }}</a>
                 </div>
             </div>
             <div class="d-flex align-items-center justify-content-between flex-wrap">
-                {% if information.phone_number2 %}
+                {% if site_settings.phone_number2 %}
                 <div class="d-flex my-2">
                     <span class="main-color-one-color">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
@@ -43,12 +43,12 @@
                             <path d="M8 14a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"></path>
                         </svg>
                     </span>
-                    <a href="tel:{{ information.phone_number2 }}" class="ms-3 font-16 main-color-one-color text-muted fw-bold">{{ information.phone_number2 }}</a>
+                    <a href="tel:{{ site_settings.phone_number2 }}" class="ms-3 font-16 main-color-one-color text-muted fw-bold">{{ site_settings.phone_number2 }}</a>
                 </div>
                 {% endif %}
                 <div class="d-flex my-2">
                     <i class="bi bi-telephone main-color-one-color"></i>
-                    <a href="tel:021{{ information.call_center }}" class="ms-3 font-14 main-color-one-color">۰۲۱-{{ information.call_center }}</a>
+                    <a href="tel:021{{ site_settings.call_center }}" class="ms-3 font-14 main-color-one-color">۰۲۱-{{ site_settings.call_center }}</a>
                 </div>
             </div>
         </div>
@@ -64,11 +64,11 @@
             <h6 class="font-16 mb-2">حساب کاربری</h6>
             <ul class="navbar-nav flex-column">
                 {% if request.user.is_authenticated %}
-                    <li class="nav-item"><a href="{% url 'main:Dashboard_Page' %}" class="nav-link font-14">پنل کاربری</a></li>
-                    <li class="nav-item"><a href="{% url 'account:logout' %}" class="nav-link font-14">خروج از حساب</a></li>
+                    <li class="nav-item"><a href="{% url 'main:dashboard' %}" class="nav-link font-14">پنل کاربری</a></li>
+                    <li class="nav-item"><a href="{% url 'auth:logout' %}" class="nav-link font-14">خروج از حساب</a></li>
                 {% else %}
-                    <li class="nav-item"><a href="{% url 'account:login' %}" class="nav-link font-14">ورود</a></li>
-                    <li class="nav-item"><a href="{% url 'account:register' %}" class="nav-link font-14">ثبت نام</a></li>
+                    <li class="nav-item"><a href="{% url 'auth:login' %}" class="nav-link font-14">ورود</a></li>
+                    <li class="nav-item"><a href="{% url 'auth:login' %}" class="nav-link font-14">ثبت نام</a></li>
                 {% endif %}
             </ul>
         </div>
@@ -77,8 +77,8 @@
             <ul class="navbar-nav flex-column">
                 <li class="nav-item"><a href="{% url 'blog:list' %}" class="nav-link font-14">وبلاگ</a></li>
                 <li class="nav-item"><a href="{% url 'cart:detail' %}" class="nav-link font-14">سبد خرید</a></li>
-                <li class="nav-item"><a href="{% url 'contact_us:Contact_page' %}" class="nav-link font-14">تماس با ما</a></li>
-                <li class="nav-item"><a href="{% url 'main:AboutUs_Page' %}" class="nav-link font-14">درباره ما</a></li>
+                <li class="nav-item"><a href="{% url 'contact:page' %}" class="nav-link font-14">تماس با ما</a></li>
+                <li class="nav-item"><a href="{% url 'main:about' %}" class="nav-link font-14">درباره ما</a></li>
             </ul>
         </div>
         <div class="col-md-2 mt-md-5 mt-2 col-6">
@@ -88,7 +88,7 @@
                         <div class="swiper-slide">
                             <div class="item text-center">
                                 <a referrerpolicy='origin' target='_blank' href='https://trustseal.enamad.ir/?id=556040&Code=VeDXFmiks7WMQ1Kp36BTdsSCSWjRjSdv'>
-                                    <img referrerpolicy='origin' src='https://trustseal.enamad.ir/logo.aspx?id=556040&Code=VeDXFmiks7WMQ1Kp36BTdsSCSWjRjSdv' alt='enamad' style='cursor:pointer' code='VeDXFmiks7WMQ1Kp36BTdsSCSWjRjSdv'>
+                                    <img referrerpolicy='origin' src='https://prime-system.ir/public/media/uploaded-file/enamad.png' alt='enamad' style='cursor:pointer' code='VeDXFmiks7WMQ1Kp36BTdsSCSWjRjSdv'>
                                 </a>
                             </div>
                         </div>
@@ -106,20 +106,18 @@
             </div>
         </div>
     </div>
-    {% if about_us %}
     <div class="footer-desc">
         <div class="row">
             <div class="col-12">
                 <div class="footer-desc-item">
-                    <h3 class="font-16 my-3">{{ about_us.title }}</h3>
+                    <h3 class="font-16 my-3">{{ site_settings.about_us_title }}</h3>
                     <p class="text-muted font-14">
-                        {{ about_us.description|truncatewords:50|safe }}
+                        {{ site_settings.about_us_content|truncatewords:50|safe }}
                     </p>
                 </div>
             </div>
         </div>
     </div>
-    {% endif %}
     <div class="copy-right">
         <div class="row align-items-center">
             <div class="col-md-8">
@@ -127,11 +125,11 @@
                     تمامی حقوق برای وبسایت پرایم سیستم محفوظ است . ارائه شده توسط <a href="https://zil.ink/aronesadegh" class="text-danger" target="_blank" style="text-decoration: underline;font-weight: bold;">آرون صادق</a>
                 </p>
             </div>
-            {% if information.instagram_id %}
+            {% if site_settings.instagram_id %}
             <div class="col-md-4">
                 <div class="social mt-md-0 mt-2">
                     <div class="social-link justify-content-md-end justify-content-center">
-                        <a href="https://instagram.com/{{ information.instagram_id }}" target="_blank" aria-label="instagram" class="bi bi-instagram"></a>
+                        <a href="https://instagram.com/{{ site_settings.instagram_id }}" target="_blank" aria-label="instagram" class="bi bi-instagram"></a>
                     </div>
                 </div>
             </div>

@@ -8,9 +8,9 @@ class ProductSiteMap(Sitemap):
     protocol = 'https'
 
     def items(self):
-        return Product.objects.all()
+        return Product.objects.all().only("slug", "update_at")
 
-    def lastmod_field(self, obj):
+    def lastmod(self, obj):
         return obj.update_at
 
     def location(self, item):
